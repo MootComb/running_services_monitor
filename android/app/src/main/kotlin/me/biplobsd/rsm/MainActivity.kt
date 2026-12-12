@@ -36,6 +36,7 @@ class MainActivity : FlutterActivity(), Shizuku.OnRequestPermissionResultListene
     var pendingStreamCommand: String? = null
     var pendingStreamMode: String? = null
     var pendingAppInfoMode: String? = null
+    var autokillRequested = false
 
     var shellService: IShellService? = null
     var boundConnection: ServiceConnection? = null
@@ -109,6 +110,16 @@ class MainActivity : FlutterActivity(), Shizuku.OnRequestPermissionResultListene
                     eventSink = null
                 }
             }
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (intent?.action == "me.biplobsd.rsm.AUTOKILL") autokillRequested = true
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == "me.biplobsd.rsm.AUTOKILL") autokillRequested = true
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -238,6 +249,12 @@ class MainActivity : FlutterActivity(), Shizuku.OnRequestPermissionResultListene
 
     override fun getAppVersion(): String {
         return BuildConfig.VERSION_NAME
+    }
+
+    override fun consumeAutokillRequest(): Boolean {
+        val v = autokillRequested
+        autokillRequested = false
+        return v
     }
 
     suspend fun streamAppInfo(sink: PigeonEventSink<AppInfoData>, mode: String) {

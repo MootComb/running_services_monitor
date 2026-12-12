@@ -15,8 +15,10 @@ import 'widgets/app_details/state_badges.dart';
 import 'widgets/meminfo/meminfo_details_widget.dart';
 import 'widgets/app_details/app_details_filter_chips.dart';
 import 'widgets/app_details/useful_commands_bottom_sheet.dart';
+import 'widgets/app_details/app_control_actions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:running_services_monitor/bloc/stop_service_bloc/stop_service_bloc.dart';
+import 'package:running_services_monitor/bloc/app_control_bloc/app_control_bloc.dart';
 import 'package:running_services_monitor/bloc/home_bloc/home_bloc.dart';
 import 'package:running_services_monitor/core/utils/android_settings_helper.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
@@ -40,6 +42,8 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => getIt<StopServiceBloc>(),
+      child: BlocProvider(
+        create: (context) => getIt<AppControlBloc>(),
       child: BlocSelector<HomeBloc, HomeState, AppProcessInfo?>(
         bloc: getIt<HomeBloc>(),
         selector: (state) => state.value.allApps.firstWhereOrNull((app) => app.packageName == widget.packageId),
@@ -116,7 +120,9 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
                           AppStyles.spacingH16,
                           StateBadges(appInfo: currentAppInfo),
                           AppStyles.spacingH16,
-                          const AppDetailsDescription(),
+                          AppDetailsDescription(),
+                          AppStyles.spacingH16,
+                          AppControlActions(packageName: currentAppInfo.packageName),
                           SizedBox(height: 24),
                           const Divider(),
                         ]),
@@ -240,6 +246,7 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

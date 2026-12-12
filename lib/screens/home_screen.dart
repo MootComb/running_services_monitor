@@ -10,6 +10,7 @@ import 'package:running_services_monitor/bloc/home_ui_bloc/home_ui_bloc.dart';
 import 'package:running_services_monitor/bloc/working_mode_bloc/working_mode_bloc.dart';
 import 'package:running_services_monitor/l10n/gen/l10n_keys.dart';
 import 'package:running_services_monitor/bloc/app_info_bloc/app_info_bloc.dart';
+import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.dart';
 import 'widgets/settings/shizuku_permission_dialog.dart';
 import 'widgets/home/home_body.dart';
 import 'package:running_services_monitor/utils/snackbar_helper.dart';
@@ -20,6 +21,8 @@ import 'widgets/home/search_field.dart';
 import 'widgets/common/loading_indicator.dart';
 import 'widgets/home/app_count_tab.dart';
 import 'widgets/common/auto_refresh_timer_button.dart';
+import 'widgets/home/app_filter_sheet.dart';
+import 'widgets/home/autokill_button.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -101,6 +104,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       providers: [
         BlocProvider.value(value: homeBloc),
         BlocProvider.value(value: homeUiBloc),
+        BlocProvider.value(value: getIt<AppFilterBloc>()),
       ],
       child: Scaffold(
         appBar: AppBar(
@@ -187,6 +191,12 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   tooltip: context.loc.refresh,
                 );
               },
+            ),
+            const AutokillButton(),
+            IconButton(
+              tooltip: context.loc.whitelistBlacklist,
+              icon: const Icon(Icons.tune),
+              onPressed: () => AppFilterSheet.show(context, homeBloc.state.value.allApps),
             ),
             const ThemeToggleButton(),
             const AboutButton(),
