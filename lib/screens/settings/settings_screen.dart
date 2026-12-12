@@ -5,6 +5,14 @@ import 'package:running_services_monitor/core/theme/theme_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
+import 'package:running_services_monitor/core/constants.dart';
+import 'package:running_services_monitor/bloc/about_bloc/about_bloc.dart';
+import 'package:running_services_monitor/utils/url_launcher_helper.dart';
+import 'package:running_services_monitor/models/changelog_info.dart';
+import 'package:running_services_monitor/models/contributor_info.dart';
+import 'package:running_services_monitor/screens/widgets/about/about_info_tile.dart';
+import 'package:running_services_monitor/screens/widgets/about/changelog_list_tile.dart';
+import 'package:running_services_monitor/screens/widgets/about/contributor_list_tile.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -87,6 +95,50 @@ class SettingsScreen extends StatelessWidget {
                   SwitchListTile(title: Text(context.loc.security), value: s.showSecurity, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('security', v))),
                   SwitchListTile(title: Text(context.loc.network), value: s.showNetwork, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('network', v))),
                   SwitchListTile(title: Text(context.loc.timeline), value: s.showTimeline, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('timeline', v))),
+                ],
+              );
+            },
+          ),
+          AppStyles.spacingH24,
+          _section(context, context.loc.about),
+          BlocBuilder<AboutBloc, AboutState>(
+            bloc: getIt<AboutBloc>()..add(const AboutEvent.started()),
+            builder: (context, state) {
+              if (state.isLoading) return const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()));
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AboutInfoTile(
+                    icon: Icons.email,
+                    title: context.loc.email,
+                    subtitle: AppConstants.developerEmail,
+                    onTap: () => UrlLauncherHelper.launchExternalUrl('mailto:${AppConstants.developerEmail}'),
+                  ),
+                  AboutInfoTile(
+                    icon: Icons.code,
+                    title: context.loc.sourceCode,
+                    subtitle: AppConstants.sourceCodeUrl,
+                    onTap: () => UrlLauncherHelper.launchExternalUrl(AppConstants.sourceCodeUrl),
+                  ),
+                  AppStyles.spacingH16,
+                  if (state.contributors.isNotEmpty) ...[
+                    Text(context.loc.contributors, style: AppStyles.titleStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 16)),
+                    AppStyles.spacingH8,
+                    ...state.contributors.map((c) => ContributorListTile(contributor: c)),
+                  ],
+                  AppStyles.spacingH16,
+                  if (state.changelogs.isNotEmpty) ...[
+                    Text(context.loc.changelog, style: AppStyles.titleStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 16)),
+                    AppStyles.spacingH8,
+                    ...state.changelogs.map((c) => ChangelogListTile(changelog: c)),
+                  ],
+                  AppStyles.spacingH24,
+                  Center(
+                    child: Text(
+                      context.loc.madeInBangladesh,
+                      style: AppStyles.bodyStyle.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ),
                 ],
               );
             },

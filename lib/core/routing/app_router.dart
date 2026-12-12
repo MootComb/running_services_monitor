@@ -15,7 +15,7 @@ GoRouter createAppRouter() {
     initialLocation: '/',
     routes: [
       GoRoute(path: '/', name: 'home', builder: (context, state) => HomeScreen()),
-      GoRoute(path: '/about', name: 'about', builder: (context, state) => const AboutScreen()),
+      GoRoute(path: '/about', name: 'about', redirect: (_, __) => '/settings'),
       GoRoute(path: '/settings', name: 'settings', builder: (context, state) => const SettingsScreen()),
       GoRoute(path: '/monitor', name: 'monitor', builder: (context, state) => const MonitorScreen()),
       GoRoute(path: '/command-logs', name: 'command-logs', builder: (context, state) => const CommandLogScreen()),

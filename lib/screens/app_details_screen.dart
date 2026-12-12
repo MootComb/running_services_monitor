@@ -135,10 +135,22 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
                               if (mounted) setState(() => selectedFilter = AppDetailsFilter.processes);
                             });
                           }
-                          return AppDetailsFilterChips(
-                            appInfo: currentAppInfo,
-                            selectedFilter: selectedFilter,
-                            onFilterChanged: (filter) => setState(() => selectedFilter = filter),
+                          return BlocSelector<SettingsBloc, SettingsState, bool>(
+                            bloc: getIt<SettingsBloc>(),
+                            selector: (s) => s.settings.appControlInDetails,
+                            builder: (context, showAppControl) {
+                              if (!showAppControl && selectedFilter == AppDetailsFilter.appControl) {
+                                WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  if (mounted) setState(() => selectedFilter = AppDetailsFilter.services);
+                                });
+                              }
+                              return AppDetailsFilterChips(
+                                appInfo: currentAppInfo,
+                                selectedFilter: selectedFilter,
+                                onFilterChanged: (filter) => setState(() => selectedFilter = filter),
+                                showAppControl: showAppControl,
+                              );
+                            },
                           );
                         },
                       ),

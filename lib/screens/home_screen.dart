@@ -16,7 +16,6 @@ import 'widgets/settings/shizuku_permission_dialog.dart';
 import 'widgets/home/home_body.dart';
 import 'package:running_services_monitor/utils/snackbar_helper.dart';
 import 'settings/settings_screen.dart';
-import 'widgets/about/about_button.dart';
 import 'widgets/home/app_logo.dart';
 import 'widgets/home/search_field.dart';
 import 'widgets/common/loading_indicator.dart';
@@ -114,10 +113,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             builder: (context, isSearching) {
               return isSearching
                   ? SearchField(controller: _searchController)
-                  : Material(
-                      color: Colors.transparent,
-                      child: InkWell(onTap: () => context.push('/about'), child: const AppLogo()),
-                    );
+                  : const AppLogo();
             },
           ),
           bottom: TabBar(
@@ -193,7 +189,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               icon: const Icon(Icons.settings_outlined),
               onPressed: () => context.push('/settings'),
             ),
-            const AboutButton(),
           ],
         ),
         body: MultiBlocListener(

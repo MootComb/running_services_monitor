@@ -8,8 +8,15 @@ class AppDetailsFilterChips extends StatelessWidget {
   final AppProcessInfo appInfo;
   final AppDetailsFilter selectedFilter;
   final ValueChanged<AppDetailsFilter> onFilterChanged;
+  final bool showAppControl;
 
-  const AppDetailsFilterChips({super.key, required this.appInfo, required this.selectedFilter, required this.onFilterChanged});
+  const AppDetailsFilterChips({
+    super.key,
+    required this.appInfo,
+    required this.selectedFilter,
+    required this.onFilterChanged,
+    this.showAppControl = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +48,14 @@ class AppDetailsFilterChips extends StatelessWidget {
               selected: selectedFilter == AppDetailsFilter.meminfo,
               onSelected: (_) => onFilterChanged(AppDetailsFilter.meminfo),
             ),
-            AppStyles.spacing8,
-            FilterChip(
-              label: Text(context.loc.appControl),
-              selected: selectedFilter == AppDetailsFilter.appControl,
-              onSelected: (_) => onFilterChanged(AppDetailsFilter.appControl),
-            ),
+            if (showAppControl) ...[
+              AppStyles.spacing8,
+              FilterChip(
+                label: Text(context.loc.appControl),
+                selected: selectedFilter == AppDetailsFilter.appControl,
+                onSelected: (_) => onFilterChanged(AppDetailsFilter.appControl),
+              ),
+            ],
           ],
         ],
       ),
