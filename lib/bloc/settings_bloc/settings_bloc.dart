@@ -7,6 +7,7 @@ import 'package:running_services_monitor/models/app_settings.dart';
 part 'settings_event.dart';
 part 'settings_state.dart';
 part 'settings_bloc.freezed.dart';
+part 'settings_bloc.g.dart';
 
 @lazySingleton
 class SettingsBloc extends HydratedBloc<SettingsEvent, SettingsState> {

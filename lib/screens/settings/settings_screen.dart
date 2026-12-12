@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
-import 'package:running_services_monitor/bloc/theme_bloc.dart';
+import 'package:running_services_monitor/core/theme/theme_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
@@ -27,12 +27,12 @@ class SettingsScreen extends StatelessWidget {
                   ButtonSegment(value: AppThemeMode.dark, label: Text(context.loc.themeDark), icon: const Icon(Icons.dark_mode)),
                 ],
                 selected: {mode},
-                onSelectionChanged: (s) => getIt<ThemeBloc>().add(ThemeEvent.setMode(s.first)),
+                onSelectionChanged: (s) => getIt<ThemeBloc>().add(ThemeEvent.setTheme(mode: s.first)),
               );
             },
           ),
           AppStyles.spacingH24,
-          _section(context, context.loc.autoRefresh),
+          _section(context, context.loc.autoUpdate),
           BlocBuilder<SettingsBloc, SettingsState>(
             bloc: getIt<SettingsBloc>(),
             builder: (context, state) {
@@ -41,7 +41,7 @@ class SettingsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SwitchListTile(
-                    title: Text(context.loc.autoRefresh),
+                    title: Text(context.loc.autoUpdate),
                     value: s.autoRefreshEnabled,
                     onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setAutoRefreshEnabled(v)),
                   ),

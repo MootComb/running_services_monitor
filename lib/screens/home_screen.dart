@@ -14,7 +14,7 @@ import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.da
 import 'widgets/settings/shizuku_permission_dialog.dart';
 import 'widgets/home/home_body.dart';
 import 'package:running_services_monitor/utils/snackbar_helper.dart';
-import 'screens/settings/settings_screen.dart';
+import 'settings/settings_screen.dart';
 import 'widgets/about/about_button.dart';
 import 'widgets/home/app_logo.dart';
 import 'widgets/home/search_field.dart';
