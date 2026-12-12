@@ -2,9 +2,8 @@
 
 part of 'useful_commands_bloc.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _UsefulCommandsState _$UsefulCommandsStateFromJson(Map<String, dynamic> json) =>
     _UsefulCommandsState(

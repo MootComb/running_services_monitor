@@ -1,9 +1,8 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format width=80
 
-// **************************************************************************
 // InjectableConfigGenerator
-// **************************************************************************
+
 
 // ignore_for_file: type=lint
 // coverage:ignore-file

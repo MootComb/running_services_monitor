@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.dart';
+import 'package:running_services_monitor/core/app_styles.dart';
+import 'package:running_services_monitor/core/extensions.dart';
+import 'package:running_services_monitor/models/app_filter_entry.dart';
+import 'package:running_services_monitor/models/service_info.dart';
+import '../common/app_icon.dart';
+import '../common/app_name_text.dart';
+
+class AppFilterSheet extends StatelessWidget {
+  final List<AppProcessInfo> apps;
+
+  const AppFilterSheet({super.key, required this.apps});
+
+  static Future<void> show(BuildContext context, List<AppProcessInfo> apps) {
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => BlocProvider.value(
+        value: context.read<AppFilterBloc>(),
+        child: AppFilterSheet(apps: apps),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DraggableScrollableSheet(
+      initialChildSize: 0.7,
+      minChildSize: 0.3,
+      maxChildSize: 0.95,
+      expand: false,
+      builder: (context, scrollController) => Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              margin: const EdgeInsets.symmetric(vertical: 12),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Text(context.loc.whitelistBlacklist, style: AppStyles.titleStyle.copyWith(fontSize: 18)),
+                  const Spacer(),
+                  IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+                ],
+              ),
+            ),
+            const Divider(),
+            Expanded(
+              child: BlocSelector<AppFilterBloc, AppFilterState, Map<String, AppFilterEntry>>(
+                selector: (state) => state.entries,
+                builder: (context, entries) {
+                  return ListView.builder(
+                    controller: scrollController,
+                    itemCount: apps.length,
+                    itemBuilder: (context, index) {
+                      final app = apps[index];
+                      final mode = entries[app.packageName]?.mode ?? AppFilterMode.none;
+                      return ListTile(
+                        leading: AppIcon(appInfo: app, size: 36),
+                        title: AppNameText(packageName: app.packageName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppStyles.titleStyle),
+                        subtitle: Text(app.packageName, style: AppStyles.captionStyle),
+                        trailing: SegmentedButton<AppFilterMode>(
+                          segments: [
+                            ButtonSegment(value: AppFilterMode.none, label: Text(context.loc.none), icon: const Icon(Icons.block, size: 16)),
+                            ButtonSegment(value: AppFilterMode.whitelist, label: Text(context.loc.whitelist), icon: const Icon(Icons.check, size: 16)),
+                            ButtonSegment(value: AppFilterMode.blacklist, label: Text(context.loc.blacklist), icon: const Icon(Icons.close, size: 16)),
+                          ],
+                          selected: {mode},
+                          onSelectionChanged: (s) {
+                            context.read<AppFilterBloc>().add(AppFilterEvent.setMode(app.packageName, s.first));
+                          },
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

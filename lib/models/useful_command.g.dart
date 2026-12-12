@@ -2,9 +2,8 @@
 
 part of 'useful_command.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _UsefulCommand _$UsefulCommandFromJson(Map<String, dynamic> json) =>
     _UsefulCommand(

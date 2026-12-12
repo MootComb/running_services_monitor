@@ -5,9 +5,8 @@
 
 part of 'working_mode_state_model.dart';
 
-// **************************************************************************
 // FreezedGenerator
-// **************************************************************************
+
 
 // dart format off
 T _$identity<T>(T value) => value;

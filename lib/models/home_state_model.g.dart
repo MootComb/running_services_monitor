@@ -2,9 +2,8 @@
 
 part of 'home_state_model.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _HomeStateModel _$HomeStateModelFromJson(Map<String, dynamic> json) =>
     _HomeStateModel(

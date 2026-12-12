@@ -2,9 +2,8 @@
 
 part of 'app_info_state_model.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _AppInfoStateModel _$AppInfoStateModelFromJson(Map<String, dynamic> json) =>
     _AppInfoStateModel(

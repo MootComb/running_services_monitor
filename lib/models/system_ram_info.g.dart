@@ -2,9 +2,8 @@
 
 part of 'system_ram_info.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _SystemRamInfo _$SystemRamInfoFromJson(Map<String, dynamic> json) =>
     _SystemRamInfo(

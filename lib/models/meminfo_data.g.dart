@@ -2,9 +2,8 @@
 
 part of 'meminfo_data.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _MemInfoData _$MemInfoDataFromJson(Map<String, dynamic> json) => _MemInfoData(
   packageName: json['packageName'] as String,

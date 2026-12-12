@@ -2,9 +2,8 @@
 
 part of 'contributor_info.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _ContributorInfo _$ContributorInfoFromJson(Map<String, dynamic> json) =>
     _ContributorInfo(

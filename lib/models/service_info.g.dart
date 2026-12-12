@@ -2,9 +2,8 @@
 
 part of 'service_info.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _RunningServiceInfo _$RunningServiceInfoFromJson(Map<String, dynamic> json) =>
     _RunningServiceInfo(

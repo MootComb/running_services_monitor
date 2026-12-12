@@ -2,9 +2,8 @@
 
 part of 'changelog_info.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _ChangelogInfo _$ChangelogInfoFromJson(Map<String, dynamic> json) =>
     _ChangelogInfo(

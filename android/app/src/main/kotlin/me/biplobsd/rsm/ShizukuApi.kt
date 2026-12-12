@@ -180,19 +180,12 @@ private object ShizukuApiPigeonUtils {
 
 }
 
-/**
- * Error class for passing custom error details to Flutter via a thrown PlatformException.
- * @property code The error code.
- * @property message The error message.
- * @property details The error details. Must be a datatype supported by the api codec.
- */
 class FlutterError (
   val code: String,
   override val message: String? = null,
   val details: Any? = null
 ) : RuntimeException()
 
-/** Generated class from Pigeon that represents data sent in messages. */
 data class CommandRequest (
   val command: String,
   val mode: String? = null
@@ -233,7 +226,6 @@ data class CommandRequest (
   }
 }
 
-/** Generated class from Pigeon that represents data sent in messages. */
 data class CommandResult (
   val exitCode: Long? = null,
   val output: String? = null,
@@ -278,7 +270,6 @@ data class CommandResult (
   }
 }
 
-/** Generated class from Pigeon that represents data sent in messages. */
 data class AppInfoData (
   val packageName: String,
   val appName: String,
@@ -327,7 +318,6 @@ data class AppInfoData (
   }
 }
 
-/** Generated class from Pigeon that represents data sent in messages. */
 data class InstalledAppsResult (
   val apps: List<AppInfoData>
 )
@@ -414,8 +404,6 @@ private open class ShizukuApiPigeonCodec : StandardMessageCodec() {
 
 val ShizukuApiPigeonMethodCodec = StandardMethodCodec(ShizukuApiPigeonCodec())
 
-
-/** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface ShizukuHostApi {
   fun runCommand(request: CommandRequest, callback: (Result<CommandResult>) -> Unit)
   fun pingBinder(): Boolean
@@ -430,11 +418,11 @@ interface ShizukuHostApi {
   fun applyThemeMode(mode: Long)
 
   companion object {
-    /** The codec used by ShizukuHostApi. */
+
     val codec: MessageCodec<Any?> by lazy {
       ShizukuApiPigeonCodec()
     }
-    /** Sets up an instance of `ShizukuHostApi` to handle messages through the `binaryMessenger`. */
+
     @JvmOverloads
     fun setUp(binaryMessenger: BinaryMessenger, api: ShizukuHostApi?, messageChannelSuffix: String = "") {
       val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""

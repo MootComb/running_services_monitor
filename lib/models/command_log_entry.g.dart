@@ -2,9 +2,8 @@
 
 part of 'command_log_entry.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _CommandLogEntry _$CommandLogEntryFromJson(Map<String, dynamic> json) =>
     _CommandLogEntry(

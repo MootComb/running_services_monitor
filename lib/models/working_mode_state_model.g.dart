@@ -2,9 +2,8 @@
 
 part of 'working_mode_state_model.dart';
 
-// **************************************************************************
 // JsonSerializableGenerator
-// **************************************************************************
+
 
 _WorkingModeStateModel _$WorkingModeStateModelFromJson(
   Map<String, dynamic> json,
