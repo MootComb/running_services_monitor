@@ -14,7 +14,7 @@ import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.da
 import 'widgets/settings/shizuku_permission_dialog.dart';
 import 'widgets/home/home_body.dart';
 import 'package:running_services_monitor/utils/snackbar_helper.dart';
-import 'widgets/settings/theme_toggle_button.dart';
+import 'screens/settings/settings_screen.dart';
 import 'widgets/about/about_button.dart';
 import 'widgets/home/app_logo.dart';
 import 'widgets/home/search_field.dart';
@@ -162,22 +162,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 );
               },
             ),
-            BlocSelector<HomeBloc, HomeState, ({bool shizukuReady, bool isAutoUpdateEnabled, Duration? autoUpdateInterval})>(
-              selector: (state) => (
-                shizukuReady: state.value.shizukuReady,
-                isAutoUpdateEnabled: state.value.isAutoUpdateEnabled,
-                autoUpdateInterval: state.value.autoUpdateInterval,
-              ),
-              builder: (context, data) {
-                if (!data.shizukuReady) return const SizedBox.shrink();
-                return AutoRefreshTimerButton(
-                  isEnabled: data.isAutoUpdateEnabled,
-                  currentInterval: data.autoUpdateInterval,
-                  onToggle: () => homeBloc.add(const HomeEvent.toggleAutoUpdate()),
-                  onIntervalSelected: (interval) => homeBloc.add(HomeEvent.setAutoUpdateInterval(interval)),
-                );
-              },
-            ),
             BlocSelector<HomeBloc, HomeState, ({bool shizukuReady, bool isLoading, bool hasApps})>(
               selector: (state) {
                 final isLoading = state.mapOrNull(loading: (_) => true) ?? false;
@@ -198,7 +182,16 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               icon: const Icon(Icons.tune),
               onPressed: () => AppFilterSheet.show(context, homeBloc.state.value.allApps),
             ),
-            const ThemeToggleButton(),
+            IconButton(
+              tooltip: context.loc.monitor,
+              icon: const Icon(Icons.monitor_heart_outlined),
+              onPressed: () => context.push('/monitor'),
+            ),
+            IconButton(
+              tooltip: context.loc.settings,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.push('/settings'),
+            ),
             const AboutButton(),
           ],
         ),

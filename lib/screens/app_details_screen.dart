@@ -19,6 +19,7 @@ import 'widgets/app_details/app_control_actions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:running_services_monitor/bloc/stop_service_bloc/stop_service_bloc.dart';
 import 'package:running_services_monitor/bloc/app_control_bloc/app_control_bloc.dart';
+import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/bloc/home_bloc/home_bloc.dart';
 import 'package:running_services_monitor/core/utils/android_settings_helper.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
@@ -121,8 +122,16 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
                           StateBadges(appInfo: currentAppInfo),
                           AppStyles.spacingH16,
                           AppDetailsDescription(),
-                          AppStyles.spacingH16,
-                          AppControlActions(packageName: currentAppInfo.packageName),
+                          BlocSelector<SettingsBloc, SettingsState, bool>(
+                            bloc: getIt<SettingsBloc>(),
+                            selector: (s) => s.settings.appControlInDetails,
+                            builder: (context, show) => show
+                                ? Padding(
+                                    padding: const EdgeInsets.only(top: 16),
+                                    child: AppControlActions(packageName: currentAppInfo.packageName),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
                           SizedBox(height: 24),
                           const Divider(),
                         ]),

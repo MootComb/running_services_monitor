@@ -12,6 +12,7 @@ import 'package:running_services_monitor/models/service_info.dart';
 import 'package:running_services_monitor/models/system_ram_info.dart';
 import 'package:running_services_monitor/services/process_service.dart';
 import 'package:running_services_monitor/services/shizuku_service.dart';
+import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 
 part 'home_event.dart';
 part 'home_state.dart';
@@ -21,9 +22,10 @@ part 'home_bloc.freezed.dart';
 class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
   final ShizukuService _shizukuService;
   final ProcessService _processService;
+  final SettingsBloc _settingsBloc;
   Timer? _autoUpdateTimer;
 
-  HomeBloc(this._shizukuService, this._processService) : super(const HomeState.initial(HomeStateModel())) {
+  HomeBloc(this._shizukuService, this._processService, this._settingsBloc) : super(const HomeState.initial(HomeStateModel())) {
     on<_InitializeShizuku>(_onInitializeShizuku);
     on<_LoadData>(_onLoadData);
     on<_ToggleAutoUpdate>(_onToggleAutoUpdate);
@@ -174,9 +176,10 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
 
   Future<void> _onToggleAutoUpdate(_ToggleAutoUpdate event, Emitter<HomeState> emit) async {
     final newAutoUpdateState = !state.value.isAutoUpdateEnabled;
+    final interval = _settingsBloc.state.settings.autoRefreshInterval;
 
     if (newAutoUpdateState) {
-      _autoUpdateTimer = Timer.periodic(state.value.autoUpdateInterval ?? const Duration(seconds: 3), (_) {
+      _autoUpdateTimer = Timer.periodic(interval, (_) {
         add(const HomeEvent.loadData(silent: true));
       });
     } else {
@@ -346,7 +349,7 @@ extension HomeBlocLifecycle on HomeBloc {
 
   void onAppResumed() {
     if (state.value.isAutoUpdateEnabled && _autoUpdateTimer == null) {
-      final interval = state.value.autoUpdateInterval ?? const Duration(seconds: 3);
+      final interval = _settingsBloc.state.settings.autoRefreshInterval;
       _autoUpdateTimer = Timer.periodic(interval, (_) => add(const HomeEvent.loadData(silent: true)));
     }
   }

@@ -53,7 +53,10 @@ object PersistentRootShell {
     }
 
     fun execute(command: String, timeoutMs: Long = 15000): ShellResult {
-        if (!ensureStarted()) return ShellResult(-1, "root shell not started")
+        if (!ensureStarted()) {
+            running = false
+            if (!ensureStarted()) return ShellResult(-1, "root shell not started")
+        }
         val id = UUID.randomUUID().toString()
         val w = writer ?: return ShellResult(-1, "writer null")
         try {

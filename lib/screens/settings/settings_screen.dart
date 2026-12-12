@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
+import 'package:running_services_monitor/bloc/theme_bloc.dart';
+import 'package:running_services_monitor/core/app_styles.dart';
+import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
+import 'package:running_services_monitor/core/extensions.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(context.loc.settings, style: AppStyles.headlineStyle)),
+      body: ListView(
+        padding: AppStyles.padding16,
+        children: [
+          _section(context, context.loc.themeSection),
+          BlocBuilder<ThemeBloc, AppThemeMode>(
+            bloc: getIt<ThemeBloc>(),
+            builder: (context, mode) {
+              return SegmentedButton<AppThemeMode>(
+                segments: [
+                  ButtonSegment(value: AppThemeMode.system, label: Text(context.loc.followSystem), icon: const Icon(Icons.brightness_auto)),
+                  ButtonSegment(value: AppThemeMode.light, label: Text(context.loc.themeLight), icon: const Icon(Icons.light_mode)),
+                  ButtonSegment(value: AppThemeMode.dark, label: Text(context.loc.themeDark), icon: const Icon(Icons.dark_mode)),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) => getIt<ThemeBloc>().add(ThemeEvent.setMode(s.first)),
+              );
+            },
+          ),
+          AppStyles.spacingH24,
+          _section(context, context.loc.autoRefresh),
+          BlocBuilder<SettingsBloc, SettingsState>(
+            bloc: getIt<SettingsBloc>(),
+            builder: (context, state) {
+              final s = state.settings;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SwitchListTile(
+                    title: Text(context.loc.autoRefresh),
+                    value: s.autoRefreshEnabled,
+                    onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setAutoRefreshEnabled(v)),
+                  ),
+                  ListTile(
+                    title: Text(context.loc.interval),
+                    subtitle: Text(_formatDuration(s.autoRefreshInterval)),
+                    trailing: const Icon(Icons.edit),
+                    onTap: () => _editInterval(context, s.autoRefreshInterval),
+                  ),
+                ],
+              );
+            },
+          ),
+          AppStyles.spacingH24,
+          _section(context, context.loc.appDetailsSections),
+          BlocBuilder<SettingsBloc, SettingsState>(
+            bloc: getIt<SettingsBloc>(),
+            builder: (context, state) {
+              final s = state.settings;
+              return Column(
+                children: [
+                  SwitchListTile(
+                    title: Text(context.loc.appControl),
+                    value: s.appControlInDetails,
+                    onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setAppControlInDetails(v)),
+                  ),
+                ],
+              );
+            },
+          ),
+          AppStyles.spacingH24,
+          _section(context, context.loc.processTree),
+          BlocBuilder<SettingsBloc, SettingsState>(
+            bloc: getIt<SettingsBloc>(),
+            builder: (context, state) {
+              final s = state.settings;
+              return Column(
+                children: [
+                  SwitchListTile(title: Text(context.loc.wakelocks), value: s.showWakelocks, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('wakelocks', v))),
+                  SwitchListTile(title: Text(context.loc.jobs), value: s.showJobs, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('jobs', v))),
+                  SwitchListTile(title: Text(context.loc.persistence), value: s.showPersistence, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('persistence', v))),
+                  SwitchListTile(title: Text(context.loc.security), value: s.showSecurity, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('security', v))),
+                  SwitchListTile(title: Text(context.loc.network), value: s.showNetwork, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('network', v))),
+                  SwitchListTile(title: Text(context.loc.timeline), value: s.showTimeline, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('timeline', v))),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _section(BuildContext context, String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(title, style: AppStyles.titleStyle.copyWith(fontWeight: FontWeight.bold)),
+    );
+  }
+
+  String _formatDuration(Duration d) {
+    if (d.inMilliseconds < 1000) return '${d.inMilliseconds} ms';
+    return '${d.inSeconds} s';
+  }
+
+  Future<void> _editInterval(BuildContext context, Duration current) async {
+    final ctrl = TextEditingController(text: current.inMilliseconds.toString());
+    final unit = ValueNotifier<String>(current.inMilliseconds % 1000 == 0 ? 's' : 'ms');
+    final result = await showDialog<Duration?>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(context.loc.interval),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: ctrl,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: context.loc.value),
+            ),
+            AppStyles.spacingH8,
+            ValueListenableBuilder<String>(
+              valueListenable: unit,
+              builder: (context, u, _) => SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'ms', label: Text('ms')),
+                  ButtonSegment(value: 's', label: Text('s')),
+                ],
+                selected: {u},
+                onSelectionChanged: (v) => unit.value = v.first,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.loc.cancel)),
+          FilledButton(
+            onPressed: () {
+              final v = int.tryParse(ctrl.text) ?? 0;
+              final ms = unit.value == 's' ? v * 1000 : v;
+              Navigator.pop(ctx, Duration(milliseconds: ms > 0 ? ms : 3000));
+            },
+            child: Text(context.loc.ok),
+          ),
+        ],
+      ),
+    );
+    if (result != null) {
+      getIt<SettingsBloc>().add(SettingsEvent.setAutoRefreshInterval(result));
+    }
+  }
+}

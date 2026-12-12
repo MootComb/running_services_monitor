@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:running_services_monitor/core/utils/log_helper.dart';
 import 'package:running_services_monitor/l10n/gen/l10n_keys.dart';
 import 'package:running_services_monitor/services/process_service.dart';
+import 'package:running_services_monitor/services/timeline_service.dart';
 
 part 'stop_service_event.dart';
 part 'stop_service_state.dart';
@@ -12,8 +13,9 @@ part 'stop_service_bloc.freezed.dart';
 @injectable
 class StopServiceBloc extends Bloc<StopServiceEvent, StopServiceState> {
   final ProcessService _processService;
+  final TimelineService _timeline;
 
-  StopServiceBloc(this._processService) : super(const StopServiceState.initial()) {
+  StopServiceBloc(this._processService, this._timeline) : super(const StopServiceState.initial()) {
     on<_StopAllServices>(_onStopAllServices);
     on<_StopSingleService>(_onStopSingleService);
     on<_StopByPid>(_onStopByPid);
@@ -27,6 +29,7 @@ class StopServiceBloc extends Bloc<StopServiceEvent, StopServiceState> {
       final success = await _processService.stopService(event.packageName);
 
       if (success) {
+        _timeline.addProcessStop(packageName: event.packageName);
         emit(StopServiceState.success(packageName: event.packageName));
       } else {
         emit(const StopServiceState.error(message: L10nKeys.failedToStopAllServices));
