@@ -6,15 +6,15 @@ part 'timeline_event.g.dart';
 enum TimelineEventType { processStart, processStop, serviceStart, serviceStop, wakelock, job, network }
 
 @freezed
-abstract class TimelineEvent with _$TimelineEvent {
-  const factory TimelineEvent({
+abstract class TimelineEventModel with _$TimelineEventModel {
+  const factory TimelineEventModel({
     required DateTime timestamp,
     required TimelineEventType type,
     required String packageName,
     String? detail,
     int? pid,
     int? uid,
-  }) = _TimelineEvent;
+  }) = _TimelineEventModel;
 
-  factory TimelineEvent.fromJson(Map<String, dynamic> json) => _$TimelineEventFromJson(json);
+  factory TimelineEventModel.fromJson(Map<String, dynamic> json) => _$TimelineEventModelFromJson(json);
 }
