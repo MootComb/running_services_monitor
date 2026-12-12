@@ -9,7 +9,7 @@ part 'timeline_state.dart';
 part 'timeline_bloc.freezed.dart';
 
 @lazySingleton
-class TimelineBloc extends Bloc<TimelineEvent, TimelineState> {
+class TimelineBloc extends Bloc<TimelineBlocEvent, TimelineState> {
   final TimelineService _service;
   TimelineBloc(this._service) : super(const TimelineState.initial()) {
     on<_Load>(_onLoad);
