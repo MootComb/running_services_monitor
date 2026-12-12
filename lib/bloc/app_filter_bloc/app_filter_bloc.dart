@@ -7,6 +7,7 @@ import 'package:running_services_monitor/models/app_filter_entry.dart';
 part 'app_filter_event.dart';
 part 'app_filter_state.dart';
 part 'app_filter_bloc.freezed.dart';
+part 'app_filter_bloc.g.dart';
 
 @lazySingleton
 class AppFilterBloc extends HydratedBloc<AppFilterEvent, AppFilterState> {
