@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:running_services_monitor/bloc/home_bloc/home_bloc.dart';
 import 'package:running_services_monitor/bloc/stop_service_bloc/stop_service_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
+import 'package:running_services_monitor/l10n/gen/l10n_keys.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/models/service_info.dart';
@@ -108,7 +109,7 @@ class AppListItem extends StatelessWidget {
       final bloc = getIt<StopServiceBloc>();
       bloc.add(StopServiceEvent.stopAllServices(packageName: appInfo.packageName));
       final done = await bloc.stream.firstWhere(
-        (s) => s.maybeWhen(success: (_) => true, error: (_) => true, orElse: () => false),
+        (s) => s.maybeWhen(success: (_, __, ___) => true, error: (_) => true, orElse: () => false),
         orElse: () => bloc.state,
       );
       if (!context.mounted) return;
