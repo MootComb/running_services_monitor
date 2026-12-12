@@ -62,7 +62,6 @@ abstract class ShizukuHostApi {
 
   void applyThemeMode(int mode);
 
-  bool consumeAutokillRequest();
 }
 
 @EventChannelApi()
