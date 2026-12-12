@@ -79,9 +79,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      final homeBloc = getIt<HomeBloc>();
-      homeBloc.add(const HomeEvent.loadData(silent: true, notify: true));
+    final homeBloc = getIt<HomeBloc>();
+    switch (state) {
+      case AppLifecycleState.resumed:
+        homeBloc.onAppResumed();
+        homeBloc.add(const HomeEvent.loadData(silent: true, notify: true));
+        break;
+      case AppLifecycleState.paused:
+        homeBloc.onAppPaused();
+        break;
+      default:
+        break;
     }
   }
 

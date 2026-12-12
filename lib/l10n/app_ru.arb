@@ -1,8 +1,6 @@
 {
   "@@locale": "ru",
   "appTitle": "Монитор запущенных сервисов",
-  "enjoyingApp": "Нравится приложение? Угостите меня кофе!",
-  "donate": "Пожертвовать",
   "searchApps": "Поиск приложений...",
   "all": "Все",
   "user": "Пользовательские",
@@ -18,7 +16,6 @@
   "email": "Эл. почта",
   "sourceCode": "Исходный код",
   "blogs": "Блоги",
-  "buyMeCoffee": "Купите мне кофе",
   "madeInBangladesh": "Сделано в Бангладеш",
   "runningApp": "Запущенное приложение",
   "stopWarning": "Это приложение нельзя безопасно остановить. Если вы остановите его, вы можете потерять текущую работу.",
@@ -382,16 +379,6 @@
       }
     }
   },
-  "tipsAndSupport": "Поддержка",
-  "tipsRateTitle": "Оцените нас",
-  "tipsRateDescription": "Поставьте 5 звезд и поделитесь своим отзывом.",
-  "tipsRateAction": "Открыть Play Store",
-  "tipsCoffeeTitle": "Купите мне кофе",
-  "tipsCoffeeDescription": "Мотивируйте меня продолжать обновлять приложение.",
-  "tipsCoffeeAction": "Купить кофе",
-  "tipsContributeTitle": "Внести вклад",
-  "tipsContributeDescription": "Помогите с переводом или внесите вклад в улучшение приложения.",
-  "tipsContributeAction": "Посмотреть на GitHub",
   "placeholdersNoAutoFill": "Заполнители здесь не будут заполнены автоматически. Введите значения вручную в команде (например, %p = имя пакета, %pid = id процесса).",
   "placeholderPackageName": "Имя пакета (например, com.example.app)",
   "placeholderProcessId": "ID процесса",

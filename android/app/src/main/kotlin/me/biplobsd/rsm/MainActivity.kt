@@ -143,7 +143,7 @@ class MainActivity : FlutterActivity(), Shizuku.OnRequestPermissionResultListene
     override fun onDestroy() {
         super.onDestroy()
         Shizuku.removeRequestPermissionResultListener(this)
-        CoroutineScope(Dispatchers.IO).launch { unbindShellService() }
+        CoroutineScope(Dispatchers.IO).launch { unbindShellService(); PersistentRootShell.destroy() }
     }
 
     override fun onRequestPermissionResult(requestCode: Int, grantResult: Int) {
@@ -460,6 +460,7 @@ class MainActivity : FlutterActivity(), Shizuku.OnRequestPermissionResultListene
 
     fun checkRootAvailable(): Boolean {
         if (isRootAvailable == true) return true
+        if (isRootAvailable == false) return false
         val available =
                 try {
                     val result = ShellExecutor.executeRootCommand("id")

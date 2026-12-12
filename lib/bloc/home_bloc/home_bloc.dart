@@ -22,7 +22,6 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
   final ShizukuService _shizukuService;
   final ProcessService _processService;
   Timer? _autoUpdateTimer;
-  String? _confettiLastShownDate;
 
   HomeBloc(this._shizukuService, this._processService) : super(const HomeState.initial(HomeStateModel())) {
     on<_InitializeShizuku>(_onInitializeShizuku);
@@ -39,29 +38,12 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
     on<_ToggleSortOrder>(_onToggleSortOrder);
     on<_UpdateRamInfo>(_onUpdateRamInfo);
     on<_ToggleShowCoreApps>(_onToggleShowCoreApps);
-    on<_MarkConfettiShown>(_onMarkConfettiShown);
-    on<_IncrementRefreshCount>(_onIncrementRefreshCount);
-    on<_MarkTipsShown>(_onMarkTipsShown);
   }
 
   @override
   Future<void> close() {
     _autoUpdateTimer?.cancel();
     return super.close();
-  }
-
-
-  bool _isConfettiCooldownActive() {
-    final lastShownDate = _confettiLastShownDate;
-    if (lastShownDate == null || lastShownDate.isEmpty) return false;
-
-    final lastDate = DateTime.tryParse(lastShownDate);
-    if (lastDate == null) return false;
-
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final shownDay = DateTime(lastDate.year, lastDate.month, lastDate.day);
-    return today.difference(shownDay).inDays < 5;
   }
 
   Future<void> _onInitializeShizuku(_InitializeShizuku event, Emitter<HomeState> emit) async {
@@ -87,7 +69,7 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
 
       final isRunning = await _shizukuService.isShizukuRunning();
       if (!isRunning) {
-        emit(HomeState.failure(state.value.copyWith(shizukuReady: false, confettiShown: _isConfettiCooldownActive()), L10nKeys.shizukuNotRunning));
+        emit(HomeState.failure(state.value.copyWith(shizukuReady: false), L10nKeys.shizukuNotRunning));
         return;
       }
 
@@ -95,14 +77,14 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
       if (!hasPermission) {
         final granted = await _shizukuService.requestPermission();
         if (!granted) {
-          emit(HomeState.failure(state.value.copyWith(shizukuReady: false, confettiShown: _isConfettiCooldownActive()), L10nKeys.permissionDeniedShizuku));
+          emit(HomeState.failure(state.value.copyWith(shizukuReady: false), L10nKeys.permissionDeniedShizuku));
           return;
         }
       }
 
       final initialized = await _shizukuService.initialize();
       if (!initialized) {
-        emit(HomeState.failure(state.value.copyWith(shizukuReady: false, confettiShown: _isConfettiCooldownActive()), L10nKeys.failedToInitialize));
+        emit(HomeState.failure(state.value.copyWith(shizukuReady: false), L10nKeys.failedToInitialize));
         return;
       }
 
@@ -111,7 +93,7 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
       add(HomeEvent.loadData(silent: event.silent, notify: event.notify));
     } catch (e, s) {
       logError(e, s);
-      emit(HomeState.failure(state.value.copyWith(shizukuReady: false, confettiShown: _isConfettiCooldownActive()), L10nKeys.errorInitializingShizuku));
+      emit(HomeState.failure(state.value.copyWith(shizukuReady: false), L10nKeys.errorInitializingShizuku));
     }
   }
 
@@ -160,7 +142,6 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
           event.notify ? L10nKeys.refreshedSuccessfully : null,
         ),
       );
-      add(const HomeEvent.incrementRefreshCount());
     } catch (e, s) {
       logError(e, s);
       emit(HomeState.failure(state.value.copyWith(isLoadingRam: false), L10nKeys.errorLoadingData));
@@ -337,29 +318,11 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
     add(const HomeEvent.loadData());
   }
 
-  Future<void> _onMarkConfettiShown(_MarkConfettiShown event, Emitter<HomeState> emit) async {
-    _confettiLastShownDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
-    emit(HomeState.success(state.value.copyWith(confettiShown: true)));
-  }
-
-  Future<void> _onIncrementRefreshCount(_IncrementRefreshCount event, Emitter<HomeState> emit) async {
-    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
-    final alreadyShownToday = state.value.tipsLastShownDate == today;
-    if (alreadyShownToday) return;
-    emit(HomeState.success(state.value.copyWith(refreshCount: state.value.refreshCount + 1)));
-  }
-
-  Future<void> _onMarkTipsShown(_MarkTipsShown event, Emitter<HomeState> emit) async {
-    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
-    emit(HomeState.success(state.value.copyWith(tipsLastShownDate: today, refreshCount: 0)));
-  }
-
   @override
   HomeState? fromJson(Map<String, dynamic> json) {
     try {
       final model = HomeStateModel.fromJson(json);
-      _confettiLastShownDate = json['confettiLastShownDate'] as String?;
-      return HomeState.success(model.copyWith(confettiShown: _isConfettiCooldownActive()));
+      return HomeState.success(model);
     } catch (e, s) {
       logError(e, s);
       return null;
@@ -369,9 +332,22 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
   @override
   Map<String, dynamic>? toJson(HomeState state) {
     final json = state.value.toJson();
-    if (_confettiLastShownDate != null && _confettiLastShownDate!.isNotEmpty) {
-      json['confettiLastShownDate'] = _confettiLastShownDate;
-    }
     return json;
+  }
+}
+
+extension HomeBlocLifecycle on HomeBloc {
+  void onAppPaused() {
+    if (state.value.isAutoUpdateEnabled) {
+      _autoUpdateTimer?.cancel();
+      _autoUpdateTimer = null;
+    }
+  }
+
+  void onAppResumed() {
+    if (state.value.isAutoUpdateEnabled && _autoUpdateTimer == null) {
+      final interval = state.value.autoUpdateInterval ?? const Duration(seconds: 3);
+      _autoUpdateTimer = Timer.periodic(interval, (_) => add(const HomeEvent.loadData(silent: true)));
+    }
   }
 }

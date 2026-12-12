@@ -20,8 +20,6 @@ import 'widgets/home/search_field.dart';
 import 'widgets/common/loading_indicator.dart';
 import 'widgets/home/app_count_tab.dart';
 import 'widgets/common/auto_refresh_timer_button.dart';
-import 'widgets/home/home_confetti_overlay.dart';
-import 'widgets/home/slider_tips_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -231,18 +229,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 getIt<AppInfoBloc>().add(AppInfoEvent.loadAllApps(mode: mode));
               },
             ),
-            BlocListener<HomeBloc, HomeState>(
-              listenWhen: (previous, current) => previous.value.refreshCount != current.value.refreshCount && current.value.refreshCount >= 5,
-              listener: (context, state) {
-                homeBloc.add(const HomeEvent.markTipsShown());
-                showDialog(
-                  context: context,
-                  builder: (dialogContext) => SliderTipsDialog(
-                    onDismiss: () => Navigator.of(dialogContext).pop(),
-                  ),
-                );
-              },
-            ),
           ],
           child: NotificationListener<UserScrollNotification>(
             onNotification: (notification) {
@@ -254,12 +240,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               homeUiBloc.add(HomeUiEvent.scrollDirectionChanged(direction));
               return false;
             },
-            child: Stack(
-              children: [
-                HomeBody(tabController: _tabController!),
-                const HomeConfettiOverlay(),
-              ],
-            ),
+            child: HomeBody(tabController: _tabController!),
           ),
         ),
       ),

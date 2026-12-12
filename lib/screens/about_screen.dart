@@ -12,7 +12,6 @@ import 'widgets/about/about_info_tile.dart';
 import 'widgets/about/about_header.dart';
 import 'widgets/about/changelog_list_tile.dart';
 import 'widgets/about/contributor_list_tile.dart';
-import 'widgets/support/support_slider.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -113,26 +112,6 @@ class AboutScreen extends StatelessWidget {
                       );
                     },
                   ),
-                  AppStyles.spacingH24,
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.tips_and_updates_rounded,
-                        color: Theme.of(context).colorScheme.primary,
-                        size: 22,
-                      ),
-                      AppStyles.spacing8,
-                      Text(
-                        context.loc.tipsAndSupport,
-                        style: AppStyles.titleStyle.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
-                      ),
-                    ],
-                  ),
-                  AppStyles.spacingH16,
-                  const SupportSlider(launchConfettiOnSlideChange: false),
                   AppStyles.spacingH24,
                   BlocSelector<AboutBloc, AboutState, List<ChangelogInfo>>(
                     selector: (state) => state.changelogs,

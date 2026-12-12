@@ -80,7 +80,7 @@ class ShizukuService {
       throw Exception('Not initialized or no permission');
     }
 
-    final result = await api.runCommand(gen.CommandRequest(command: command, mode: currentMode?.name));
+    final result = await api.runCommand(gen.CommandRequest(command: command, mode: 'root'));
 
     if (result.error != null) {
       if (logCommand) commandLogService.addEntry(command, 'Error: ${result.error}', isSuccess: false);

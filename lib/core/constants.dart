@@ -8,7 +8,6 @@ class AppConstants {
 
   static const String shizukuPackageName = 'moe.shizuku.privileged.api';
   static const String shizukuPlayStoreUrl = 'https://play.google.com/store/apps/details?id=$shizukuPackageName';
-  static const String appPlayStoreUrl = 'https://play.google.com/store/apps/details?id=me.biplobsd.rsm';
 
   static const String cmdDumpsysActivityServices = 'dumpsys -t 120 activity services';
   static const String cmdDumpsysActivityLru = 'dumpsys -t 120 activity lru';
@@ -17,7 +16,6 @@ class AppConstants {
   static const String developerEmail = 'biplobsd11@gmail.com';
 
   static const String sourceCodeUrl = 'https://github.com/biplobsd/running_services_monitor';
-  static const String buyMeCoffeeUrl = 'https://buymeacoffee.com/biplobsd';
 
   static const List<Lang> languages = [
     Lang(Locale('en'), 'English'),
