@@ -41,6 +41,12 @@ class AppDetailsFilterChips extends StatelessWidget {
               selected: selectedFilter == AppDetailsFilter.meminfo,
               onSelected: (_) => onFilterChanged(AppDetailsFilter.meminfo),
             ),
+            AppStyles.spacing8,
+            FilterChip(
+              label: Text(context.loc.appControl),
+              selected: selectedFilter == AppDetailsFilter.appControl,
+              onSelected: (_) => onFilterChanged(AppDetailsFilter.appControl),
+            ),
           ],
         ],
       ),

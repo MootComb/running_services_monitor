@@ -10,6 +10,7 @@ import 'package:running_services_monitor/bloc/home_ui_bloc/home_ui_bloc.dart';
 import 'package:running_services_monitor/bloc/working_mode_bloc/working_mode_bloc.dart';
 import 'package:running_services_monitor/l10n/gen/l10n_keys.dart';
 import 'package:running_services_monitor/bloc/app_info_bloc/app_info_bloc.dart';
+import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.dart';
 import 'widgets/settings/shizuku_permission_dialog.dart';
 import 'widgets/home/home_body.dart';
@@ -197,6 +198,20 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         ),
         body: MultiBlocListener(
           listeners: [
+            BlocListener<SettingsBloc, SettingsState>(
+              bloc: getIt<SettingsBloc>(),
+              listenWhen: (prev, curr) => prev.settings.autoRefreshEnabled != curr.settings.autoRefreshEnabled || prev.settings.autoRefreshInterval != curr.settings.autoRefreshInterval,
+              listener: (context, s) {
+                final home = getIt<HomeBloc>();
+                if (s.settings.autoRefreshEnabled && !home.state.value.isAutoUpdateEnabled) {
+                  home.add(const HomeEvent.toggleAutoUpdate());
+                } else if (!s.settings.autoRefreshEnabled && home.state.value.isAutoUpdateEnabled) {
+                  home.add(const HomeEvent.toggleAutoUpdate());
+                } else if (s.settings.autoRefreshEnabled && home.state.value.isAutoUpdateEnabled) {
+                  home.add(HomeEvent.setAutoUpdateInterval(s.settings.autoRefreshInterval));
+                }
+              },
+            ),
             BlocListener<HomeBloc, HomeState>(
               listenWhen: (previous, current) => previous.value.showCoreApps != current.value.showCoreApps,
               listener: (context, state) {

@@ -13,6 +13,7 @@ import 'package:running_services_monitor/models/system_ram_info.dart';
 import 'package:running_services_monitor/services/process_service.dart';
 import 'package:running_services_monitor/services/shizuku_service.dart';
 import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
+import 'package:running_services_monitor/services/timeline_service.dart';
 
 part 'home_event.dart';
 part 'home_state.dart';
@@ -23,9 +24,10 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
   final ShizukuService _shizukuService;
   final ProcessService _processService;
   final SettingsBloc _settingsBloc;
+  final TimelineService _timeline;
   Timer? _autoUpdateTimer;
 
-  HomeBloc(this._shizukuService, this._processService, this._settingsBloc) : super(const HomeState.initial(HomeStateModel())) {
+  HomeBloc(this._shizukuService, this._processService, this._settingsBloc, this._timeline) : super(const HomeState.initial(HomeStateModel())) {
     on<_InitializeShizuku>(_onInitializeShizuku);
     on<_LoadData>(_onLoadData);
     on<_ToggleAutoUpdate>(_onToggleAutoUpdate);
@@ -302,6 +304,12 @@ class HomeBloc extends HydratedBloc<HomeEvent, HomeState> {
   }
 
   Future<void> _onUpdateRamInfo(_UpdateRamInfo event, Emitter<HomeState> emit) async {
+    final previousNames = state.value.allApps.map((a) => a.packageName).toSet();
+    for (final app in event.apps) {
+      if (!previousNames.contains(app.packageName)) {
+        _timeline.addProcessStart(packageName: app.packageName, pid: app.pids.isNotEmpty ? app.pids.first : null);
+      }
+    }
     final ramInfo = await event.systemRamInfoFuture;
     emit(
       HomeState.success(

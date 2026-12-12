@@ -1,7 +1,7 @@
 import 'package:running_services_monitor/models/linux_process_info.dart';
 
 class LinuxProcessParser {
-  static final _psLineRegex = RegExp(r'^\s*(\S+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(.*)$');
+  static final _psLineRegex = RegExp(r'^\s*(\S+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+(.*))?$');
 
   static List<LinuxProcessInfo> parsePsOutput(String output) {
     final result = <LinuxProcessInfo>[];
@@ -15,7 +15,7 @@ class LinuxProcessParser {
       final state = m.group(4);
       final uid = _parseUid(user);
       final name = m.group(5) ?? '';
-      final cmdline = m.group(7)?.trim();
+      final cmdline = m.group(6)?.trim();
       if (pid <= 0) continue;
       result.add(LinuxProcessInfo(
         pid: pid,

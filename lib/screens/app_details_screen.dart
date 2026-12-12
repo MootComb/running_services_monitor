@@ -24,7 +24,7 @@ import 'package:running_services_monitor/bloc/home_bloc/home_bloc.dart';
 import 'package:running_services_monitor/core/utils/android_settings_helper.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 
-enum AppDetailsFilter { services, processes, meminfo }
+enum AppDetailsFilter { services, processes, meminfo, appControl }
 
 class AppDetailsScreen extends StatefulWidget {
   final String packageId;
@@ -122,16 +122,6 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
                           StateBadges(appInfo: currentAppInfo),
                           AppStyles.spacingH16,
                           AppDetailsDescription(),
-                          BlocSelector<SettingsBloc, SettingsState, bool>(
-                            bloc: getIt<SettingsBloc>(),
-                            selector: (s) => s.settings.appControlInDetails,
-                            builder: (context, show) => show
-                                ? Padding(
-                                    padding: const EdgeInsets.only(top: 16),
-                                    child: AppControlActions(packageName: currentAppInfo.packageName),
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
                           SizedBox(height: 24),
                           const Divider(),
                         ]),
@@ -175,6 +165,11 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
                       SliverPadding(
                         padding: AppStyles.listPadding,
                         sliver: SliverToBoxAdapter(child: MemInfoDetailsWidget(packageName: currentAppInfo.packageName)),
+                      ),
+                    ] else if (selectedFilter == AppDetailsFilter.appControl) ...[
+                      SliverPadding(
+                        padding: AppStyles.listPadding,
+                        sliver: SliverToBoxAdapter(child: AppControlActions(packageName: currentAppInfo.packageName)),
                       ),
                     ] else ...[
                       if (currentAppInfo.processes.isEmpty)

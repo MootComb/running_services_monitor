@@ -60,7 +60,14 @@ class AppFilterSheet extends StatelessWidget {
             ),
             const Divider(),
             Expanded(
-              child: BlocSelector<AppFilterBloc, AppFilterState, Map<String, AppFilterEntry>>(
+              child: apps.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: AppStyles.padding24,
+                        child: Text(context.loc.noAppsFound, style: AppStyles.bodyStyle),
+                      ),
+                    )
+                  : BlocSelector<AppFilterBloc, AppFilterState, Map<String, AppFilterEntry>>(
                 selector: (state) => state.entries,
                 builder: (context, entries) {
                   return ListView.builder(

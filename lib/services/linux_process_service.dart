@@ -9,7 +9,7 @@ class LinuxProcessService {
   LinuxProcessService(this._shizuku);
 
   Future<List<LinuxProcessInfo>> listProcesses() async {
-    final out = await _shizuku.executeCommand('ps -A -o USER,PID,PPID,S,NAME,ARGS', logCommand: false) ?? '';
+    final out = await _shizuku.executeCommand('ps -A -o USER,PID,PPID,S,NAME', logCommand: false) ?? '';
     final processes = LinuxProcessParser.parsePsOutput(out);
     final exeMap = await _exeMap();
     return processes.map((p) => p.copyWith(exePath: exeMap[p.pid])).toList();

@@ -80,6 +80,7 @@ class SettingsScreen extends StatelessWidget {
               final s = state.settings;
               return Column(
                 children: [
+                  SwitchListTile(title: Text(context.loc.processTree), value: s.showProcessTree, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('tree', v))),
                   SwitchListTile(title: Text(context.loc.wakelocks), value: s.showWakelocks, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('wakelocks', v))),
                   SwitchListTile(title: Text(context.loc.jobs), value: s.showJobs, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('jobs', v))),
                   SwitchListTile(title: Text(context.loc.persistence), value: s.showPersistence, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('persistence', v))),
