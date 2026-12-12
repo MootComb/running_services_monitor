@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/screens/home_screen.dart';
-import 'package:running_services_monitor/screens/about_screen.dart';
 import 'package:running_services_monitor/screens/app_details_screen.dart';
 import 'package:running_services_monitor/screens/command_log_screen.dart';
 import 'package:running_services_monitor/screens/command_output_screen.dart';
