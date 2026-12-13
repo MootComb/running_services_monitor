@@ -13,6 +13,8 @@ import 'package:running_services_monitor/screens/widgets/about/about_info_tile.d
 import 'package:running_services_monitor/screens/widgets/about/changelog_list_tile.dart';
 import 'package:running_services_monitor/screens/widgets/about/contributor_list_tile.dart';
 import 'package:running_services_monitor/screens/diagnostics_screen.dart';
+import 'package:running_services_monitor/screens/widgets/settings/behavior_settings_section.dart';
+import 'package:running_services_monitor/screens/widgets/settings/toolbar_settings_section.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
