@@ -18,6 +18,8 @@ abstract class LinuxProcessInfo with _$LinuxProcessInfo {
     double? rssKb,
     double? pssKb,
     String? packageName,
+    int? startTimeTicks,
+    int? uptimeTicks,
     DateTime? startTime,
   }) = _LinuxProcessInfo;
 

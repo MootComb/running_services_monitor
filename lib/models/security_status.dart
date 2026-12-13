@@ -7,7 +7,7 @@ part 'security_status.g.dart';
 abstract class SecurityStatus with _$SecurityStatus {
   const factory SecurityStatus({
     String? selinuxMode,
-    bool? verifiedBoot,
+    String? verifiedBoot,
     bool? rootAvailable,
     bool? adbEnabled,
     String? securityPatch,

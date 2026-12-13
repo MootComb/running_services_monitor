@@ -1,19 +1,29 @@
 import 'package:running_services_monitor/models/security_status.dart';
 
 class SecurityStatusParser {
-  static final _selinuxRegex = RegExp(r'Current mode:\s*(\w+)', multiLine: true);
-  static final _patchRegex = RegExp(r'ro\.build\.version\.security_patch=([\w-]+)', multiLine: true);
-  static final _fingerprintRegex = RegExp(r'ro\.build\.fingerprint=([\w./:_-]+)', multiLine: true);
-  static final _sdkRegex = RegExp(r'ro\.build\.version\.sdk=(\d+)', multiLine: true);
-
-  static SecurityStatus parse(String getpropOutput, {String? selinuxOutput, bool? rootAvailable, bool? adbEnabled}) {
+  static SecurityStatus parse({
+    String? selinuxMode,
+    String? verifiedBoot,
+    String? securityPatch,
+    String? buildFingerprint,
+    int? sdkVersion,
+    bool? rootAvailable,
+    bool? adbEnabled,
+  }) {
     return SecurityStatus(
-      selinuxMode: selinuxOutput != null ? _selinuxRegex.firstMatch(selinuxOutput)?.group(1) : null,
-      securityPatch: _patchRegex.firstMatch(getpropOutput)?.group(1),
-      buildFingerprint: _fingerprintRegex.firstMatch(getpropOutput)?.group(1),
-      sdkVersion: int.tryParse(_sdkRegex.firstMatch(getpropOutput)?.group(1) ?? ''),
+      selinuxMode: _nonEmpty(selinuxMode),
+      verifiedBoot: _nonEmpty(verifiedBoot),
+      securityPatch: _nonEmpty(securityPatch),
+      buildFingerprint: _nonEmpty(buildFingerprint),
+      sdkVersion: sdkVersion,
       rootAvailable: rootAvailable,
       adbEnabled: adbEnabled,
     );
+  }
+
+  static String? _nonEmpty(String? s) {
+    if (s == null) return null;
+    final t = s.trim();
+    return t.isEmpty || t == 'unknown' ? null : t;
   }
 }

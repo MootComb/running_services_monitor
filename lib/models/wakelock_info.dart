@@ -9,11 +9,12 @@ abstract class WakelockInfo with _$WakelockInfo {
     required String name,
     String? ownerPid,
     String? ownerUid,
-    required bool isHeld,
+    @Default(false) bool isHeld,
     int? heldMs,
     int? totalTimeMs,
     int? count,
     String? type,
+    String? packageName,
   }) = _WakelockInfo;
 
   factory WakelockInfo.fromJson(Map<String, dynamic> json) => _$WakelockInfoFromJson(json);

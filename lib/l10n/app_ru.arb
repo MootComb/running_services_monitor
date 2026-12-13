@@ -441,5 +441,8 @@
   "appControlTabHint": "Заморозка, отключение, удаление",
   "appControlTop": "Сверху",
   "confirmations": "Подтверждения",
-  "showConfirmations": "Показывать подтверждения"
+  "showConfirmations": "Показывать подтверждения",
+  "diagnostics": "Диагностика",
+  "diagnosticsRun": "Запустить диагностику",
+  "diagnosticsHint": "Нажмите Запустить"
 }

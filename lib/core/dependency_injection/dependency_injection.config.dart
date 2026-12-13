@@ -108,7 +108,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i502.JobsBloc>(() => _i502.JobsBloc(gh<_i512.JobsService>(), gh<_i517.TimelineService>()));
     gh.lazySingleton<_i504.PersistenceBloc>(() => _i504.PersistenceBloc(gh<_i515.PersistenceService>()));
     gh.lazySingleton<_i506.SecurityStatusBloc>(() => _i506.SecurityStatusBloc(gh<_i516.SecurityStatusService>()));
-    gh.lazySingleton<_i503.NetworkBloc>(() => _i503.NetworkBloc(gh<_i514.NetworkService>()));
+    gh.lazySingleton<_i503.NetworkBloc>(() => _i503.NetworkBloc(gh<_i514.NetworkService>(), gh<_i517.TimelineService>()));
     gh.lazySingleton<_i508.TimelineBloc>(() => _i508.TimelineBloc(gh<_i517.TimelineService>()));
     gh.lazySingleton<_i98.HomeBloc>(
       () => _i98.HomeBloc(

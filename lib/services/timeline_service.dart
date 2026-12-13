@@ -10,51 +10,23 @@ class TimelineService {
     if (_events.length > 500) _events.removeRange(500, _events.length);
   }
 
-  void addProcessStart({required String packageName, int? pid, int? uid}) {
-    add(TimelineEventModel(
-      timestamp: DateTime.now(),
-      type: TimelineEventType.processStart,
-      packageName: packageName,
-      pid: pid,
-      uid: uid,
-    ));
-  }
+  void addProcessStart({required String packageName, int? pid, int? uid}) =>
+      add(TimelineEventModel(timestamp: DateTime.now(), type: TimelineEventType.processStart, packageName: packageName, pid: pid, uid: uid));
 
-  void addProcessStop({required String packageName, int? pid}) {
-    add(TimelineEventModel(
-      timestamp: DateTime.now(),
-      type: TimelineEventType.processStop,
-      packageName: packageName,
-      pid: pid,
-    ));
-  }
+  void addProcessStop({required String packageName, int? pid}) =>
+      add(TimelineEventModel(timestamp: DateTime.now(), type: TimelineEventType.processStop, packageName: packageName, pid: pid));
 
-  void addWakelock({required String packageName, String? detail}) {
-    add(TimelineEventModel(
-      timestamp: DateTime.now(),
-      type: TimelineEventType.wakelock,
-      packageName: packageName,
-      detail: detail,
-    ));
-  }
+  void addWakelock({required String packageName, String? detail}) =>
+      add(TimelineEventModel(timestamp: DateTime.now(), type: TimelineEventType.wakelock, packageName: packageName, detail: detail));
 
-  void addNetwork({required String packageName, String? detail}) {
-    add(TimelineEventModel(
-      timestamp: DateTime.now(),
-      type: TimelineEventType.network,
-      packageName: packageName,
-      detail: detail,
-    ));
-  }
+  void addNetwork({required String packageName, String? detail}) =>
+      add(TimelineEventModel(timestamp: DateTime.now(), type: TimelineEventType.network, packageName: packageName, detail: detail));
 
-  void addJob({required String packageName, String? detail}) {
-    add(TimelineEventModel(
-      timestamp: DateTime.now(),
-      type: TimelineEventType.job,
-      packageName: packageName,
-      detail: detail,
-    ));
-  }
+  void addJob({required String packageName, String? detail}) =>
+      add(TimelineEventModel(timestamp: DateTime.now(), type: TimelineEventType.job, packageName: packageName, detail: detail));
+
+  void addPersistence({required String packageName, String? detail}) =>
+      add(TimelineEventModel(timestamp: DateTime.now(), type: TimelineEventType.persistence, packageName: packageName, detail: detail));
 
   List<TimelineEventModel> get events => List.unmodifiable(_events);
 

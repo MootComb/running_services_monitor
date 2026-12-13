@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'timeline_event.freezed.dart';
 part 'timeline_event.g.dart';
 
-enum TimelineEventType { processStart, processStop, serviceStart, serviceStop, wakelock, job, network }
+enum TimelineEventType { processStart, processStop, serviceStart, serviceStop, wakelock, job, network, persistence, security }
 
 @freezed
 abstract class TimelineEventModel with _$TimelineEventModel {

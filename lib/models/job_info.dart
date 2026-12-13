@@ -10,11 +10,12 @@ abstract class JobInfo with _$JobInfo {
     required int jobId,
     String? service,
     String? sourceUid,
-    bool? isPeriodic,
+    @Default(false) bool isPeriodic,
     int? intervalMs,
     String? lastRunTime,
     String? nextRunTime,
     String? sourcePackage,
+    @Default(false) bool isRunning,
   }) = _JobInfo;
 
   factory JobInfo.fromJson(Map<String, dynamic> json) => _$JobInfoFromJson(json);

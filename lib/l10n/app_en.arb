@@ -470,7 +470,10 @@
   "adbEnabled": "ADB enabled",
   "appControlTab": "Tab",
   "appControlTabHint": "Freeze, disable, uninstall",
-  "appControlTop": "Top (inline)",
+  "appControlTop": "Top",
   "confirmations": "Confirmations",
-  "showConfirmations": "Show confirmations"
+  "showConfirmations": "Show confirmations",
+  "diagnostics": "Diagnostics",
+  "diagnosticsRun": "Run diagnostics",
+  "diagnosticsHint": "Tap Run to collect outputs"
 }

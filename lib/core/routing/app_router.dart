@@ -7,6 +7,7 @@ import 'package:running_services_monitor/screens/command_log_screen.dart';
 import 'package:running_services_monitor/screens/command_output_screen.dart';
 import 'package:running_services_monitor/screens/meminfo_compare_screen.dart';
 import 'package:running_services_monitor/screens/settings/settings_screen.dart';
+import 'package:running_services_monitor/screens/diagnostics_screen.dart';
 import 'package:running_services_monitor/screens/monitor_screen.dart';
 
 GoRouter createAppRouter() {
@@ -16,6 +17,7 @@ GoRouter createAppRouter() {
       GoRoute(path: '/', name: 'home', builder: (context, state) => HomeScreen()),
       GoRoute(path: '/about', name: 'about', redirect: (_, __) => '/settings'),
       GoRoute(path: '/settings', name: 'settings', builder: (context, state) => const SettingsScreen()),
+      GoRoute(path: '/diagnostics', name: 'diagnostics', builder: (context, state) => const DiagnosticsScreen()),
       GoRoute(path: '/monitor', name: 'monitor', builder: (context, state) => const MonitorScreen()),
       GoRoute(path: '/command-logs', name: 'command-logs', builder: (context, state) => const CommandLogScreen()),
       GoRoute(

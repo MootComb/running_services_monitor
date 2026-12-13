@@ -15,6 +15,8 @@ abstract class NetworkConnectionInfo with _$NetworkConnectionInfo {
     int? remotePort,
     String? state,
     int? inode,
+    int? txBytes,
+    int? rxBytes,
   }) = _NetworkConnectionInfo;
 
   factory NetworkConnectionInfo.fromJson(Map<String, dynamic> json) => _$NetworkConnectionInfoFromJson(json);

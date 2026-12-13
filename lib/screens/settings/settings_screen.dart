@@ -12,6 +12,7 @@ import 'package:running_services_monitor/utils/url_launcher_helper.dart';
 import 'package:running_services_monitor/screens/widgets/about/about_info_tile.dart';
 import 'package:running_services_monitor/screens/widgets/about/changelog_list_tile.dart';
 import 'package:running_services_monitor/screens/widgets/about/contributor_list_tile.dart';
+import 'package:running_services_monitor/screens/diagnostics_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -112,6 +113,13 @@ class SettingsScreen extends StatelessWidget {
                 ],
               );
             },
+          ),
+          AppStyles.spacingH24,
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.loc.diagnostics),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagnosticsScreen())),
           ),
           AppStyles.spacingH24,
           _section(context, context.loc.about),

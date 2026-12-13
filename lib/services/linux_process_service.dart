@@ -1,7 +1,9 @@
 import 'package:injectable/injectable.dart';
 import 'package:running_services_monitor/core/utils/log_helper.dart';
 import 'package:running_services_monitor/models/linux_process_info.dart';
+import 'package:running_services_monitor/models/process_metrics.dart';
 import 'package:running_services_monitor/parsers/linux_process_parser.dart';
+import 'package:running_services_monitor/parsers/metrics_parser.dart';
 import 'package:running_services_monitor/services/shizuku_service.dart';
 
 @lazySingleton
@@ -13,42 +15,47 @@ class LinuxProcessService {
     final out = await _shizuku.executeCommand('ps -A -o USER,PID,PPID,S,NAME 2>/dev/null', logCommand: false) ?? '';
     final processes = LinuxProcessParser.parsePsOutput(out);
     logInfo('linux_proc: psLen=${out.length} parsed=${processes.length}');
-    if (processes.isNotEmpty) return processes;
-    final fb = await _buildFromProc();
-    logInfo('linux_proc: fallback=${fb.length}');
-    return fb;
+    if (processes.isEmpty) return [];
+    return _enrich(processes);
   }
 
-  Future<List<LinuxProcessInfo>> _buildFromProc() async {
-    final pidsRaw = await _shizuku.executeCommand('ls /proc', logCommand: false) ?? '';
-    final pids = <int>[];
-    for (final line in pidsRaw.split('\n')) {
-      final pid = int.tryParse(line.trim());
-      if (pid != null) pids.add(pid);
-    }
+  Future<List<LinuxProcessInfo>> _enrich(List<LinuxProcessInfo> processes) async {
     final result = <LinuxProcessInfo>[];
-    for (final pid in pids) {
-      final comm = await _shizuku.executeCommand('cat /proc/$pid/comm 2>/dev/null', logCommand: false) ?? '';
-      final name = comm.trim();
-      if (name.isEmpty) continue;
-      final status = await _shizuku.executeCommand('cat /proc/$pid/status 2>/dev/null', logCommand: false) ?? '';
-      var ppid = 0;
-      var uid = 0;
-      for (final line in status.split('\n')) {
-        if (line.startsWith('PPid:')) {
-          ppid = int.tryParse(line.substring(5).trim()) ?? 0;
-        } else if (line.startsWith('Uid:')) {
-          final parts = line.substring(4).trim().split(RegExp(r'\s+'));
-          if (parts.isNotEmpty) uid = int.tryParse(parts.first) ?? 0;
-        }
-      }
-      result.add(LinuxProcessInfo(pid: pid, ppid: ppid, uid: uid, user: uid.toString(), name: name));
+    for (final p in processes) {
+      final cmd = await _shizuku.executeCommand('cat /proc/${p.pid}/cmdline 2>/dev/null', logCommand: false) ?? '';
+      final exe = await _shizuku.executeCommand('readlink /proc/${p.pid}/exe 2>/dev/null', logCommand: false) ?? '';
+      final oom = await _shizuku.executeCommand('cat /proc/${p.pid}/oom_score_adj 2>/dev/null', logCommand: false) ?? '';
+      final stat = await _shizuku.executeCommand('cat /proc/${p.pid}/stat 2>/dev/null', logCommand: false) ?? '';
+      final startTicks = _extractStartTicks(stat);
+      result.add(p.copyWith(
+        cmdline: cmd.replaceAll('\x00', ' ').trim().isEmpty ? null : cmd.replaceAll('\x00', ' ').trim(),
+        exePath: exe.trim().isEmpty ? null : exe.trim(),
+        oomScoreAdj: int.tryParse(oom.trim()),
+        startTimeTicks: startTicks,
+      ));
     }
     return result;
+  }
+
+  int? _extractStartTicks(String stat) {
+    final idx = stat.lastIndexOf(')');
+    if (idx == -1) return null;
+    final parts = stat.substring(idx + 2).split(' ');
+    if (parts.length < 20) return null;
+    return int.tryParse(parts[19]);
   }
 
   Future<Map<int, List<LinuxProcessInfo>>> buildTree() async {
     final procs = await listProcesses();
     return LinuxProcessParser.buildTree(procs);
+  }
+
+  Future<ProcessMetrics?> metrics(int pid) async {
+    final stat = await _shizuku.executeCommand('cat /proc/$pid/stat 2>/dev/null', logCommand: false) ?? '';
+    final io = await _shizuku.executeCommand('cat /proc/$pid/io 2>/dev/null', logCommand: false) ?? '';
+    if (stat.isEmpty) return null;
+    final cpu = MetricsParser.parseProcStat(pid, stat);
+    final ioM = MetricsParser.parseProcIo(pid, io);
+    return cpu.copyWith(ioReadBytes: ioM.ioReadBytes, ioWriteBytes: ioM.ioWriteBytes);
   }
 }
