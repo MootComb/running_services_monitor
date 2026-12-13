@@ -28,7 +28,7 @@ object PersistentShShell {
             reader = BufferedReader(InputStreamReader(process!!.inputStream))
             running = true
             readerThread = Thread { readLoop() }.also { it.isDaemon = true; it.start() }
-            Log.d("RSM", "PersistentShShell started pid=${process?.pid()}")
+            Log.d("RSM", "PersistentShShell started")
             true
         } catch (e: Exception) {
             Log.e("RSM", "PersistentShShell start failed", e)

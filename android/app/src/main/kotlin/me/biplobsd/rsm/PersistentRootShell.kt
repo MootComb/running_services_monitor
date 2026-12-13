@@ -28,7 +28,7 @@ object PersistentRootShell {
             reader = BufferedReader(InputStreamReader(process!!.inputStream))
             running = true
             readerThread = Thread { readLoop() }.also { it.isDaemon = true; it.start() }
-            Log.d("RSM", "PersistentRootShell started pid=${process?.pid()}")
+            Log.d("RSM", "PersistentRootShell started")
             true
         } catch (e: Exception) {
             Log.e("RSM", "PersistentRootShell start failed", e)
