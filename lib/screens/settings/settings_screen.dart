@@ -15,6 +15,7 @@ import 'package:running_services_monitor/screens/widgets/about/contributor_list_
 import 'package:running_services_monitor/screens/diagnostics_screen.dart';
 import 'package:running_services_monitor/screens/widgets/settings/behavior_settings_section.dart';
 import 'package:running_services_monitor/screens/widgets/settings/toolbar_settings_section.dart';
+import 'package:running_services_monitor/screens/widgets/settings/periodic_autokill_section.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -124,6 +125,12 @@ class SettingsScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagnosticsScreen())),
           ),
           AppStyles.spacingH24,
+          AppStyles.spacingH24,
+          const BehaviorSettingsSection(),
+          AppStyles.spacingH24,
+          const ToolbarSettingsSection(),
+          AppStyles.spacingH24,
+          const PeriodicAutokillSection(),
           _section(context, context.loc.about),
           BlocBuilder<AboutBloc, AboutState>(
             bloc: getIt<AboutBloc>()..add(const AboutEvent.started()),
