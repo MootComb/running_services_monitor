@@ -1122,4 +1122,35 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get rootStep4 =>
       'Включите переключатель для предоставления Root-прав, затем перезапустите приложение';
+  @override
+  String get uninstallKeepData => 'Удалить (данные сохранить)';
+
+  @override
+  String get permissions => 'Разрешения';
+
+  @override
+  String get grantPermission => 'Выдать';
+
+  @override
+  String get revokePermission => 'Отозвать';
+
+  @override
+  String get specialAccess => 'Особый доступ';
+
+  @override
+  String get allow => 'Разрешить';
+
+  @override
+  String get ignore => 'Игнорировать';
+
+  @override
+  String get deny => 'Запретить';
+
+  @override
+  String get periodicAutokill => 'Периодический авто-стоп';
+
+  @override
+  String get periodicAutokillInterval => 'Интервал (мин)';
+
+
 }

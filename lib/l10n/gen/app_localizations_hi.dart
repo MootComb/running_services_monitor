@@ -1102,4 +1102,35 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get rootStep4 =>
       'रूट अनुमति देने के लिए स्विच को ऑन करें, फिर ऐप को पुनरारंभ (restart) करें';
+  @override
+  String get uninstallKeepData => 'Uninstall (keep data)';
+
+  @override
+  String get permissions => 'Permissions';
+
+  @override
+  String get grantPermission => 'Grant';
+
+  @override
+  String get revokePermission => 'Revoke';
+
+  @override
+  String get specialAccess => 'Special access';
+
+  @override
+  String get allow => 'Allow';
+
+  @override
+  String get ignore => 'Ignore';
+
+  @override
+  String get deny => 'Deny';
+
+  @override
+  String get periodicAutokill => 'Periodic autokill';
+
+  @override
+  String get periodicAutokillInterval => 'Interval (minutes)';
+
+
 }

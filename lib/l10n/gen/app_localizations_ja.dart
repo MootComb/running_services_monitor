@@ -1064,4 +1064,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rootStep4 => 'スイッチをオンにしてRoot権限を許可し、アプリを再起動します';
+  @override
+  String get uninstallKeepData => 'Uninstall (keep data)';
+
+  @override
+  String get permissions => 'Permissions';
+
+  @override
+  String get grantPermission => 'Grant';
+
+  @override
+  String get revokePermission => 'Revoke';
+
+  @override
+  String get specialAccess => 'Special access';
+
+  @override
+  String get allow => 'Allow';
+
+  @override
+  String get ignore => 'Ignore';
+
+  @override
+  String get deny => 'Deny';
+
+  @override
+  String get periodicAutokill => 'Periodic autokill';
+
+  @override
+  String get periodicAutokillInterval => 'Interval (minutes)';
+
+
 }

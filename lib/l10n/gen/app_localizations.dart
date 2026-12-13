@@ -2140,6 +2140,17 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Toggle the switch to grant root permission, then restart the app'**
   String get rootStep4;
+  String get uninstallKeepData;
+  String get permissions;
+  String get grantPermission;
+  String get revokePermission;
+  String get specialAccess;
+  String get allow;
+  String get ignore;
+  String get deny;
+  String get periodicAutokill;
+  String get periodicAutokillInterval;
+
 }
 
 class _AppLocalizationsDelegate
