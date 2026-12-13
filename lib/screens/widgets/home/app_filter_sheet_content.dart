@@ -61,6 +61,7 @@ class AppFilterSheetContentState extends State<AppFilterSheetContent> {
                           final app = list[index];
                           final mode = entries[app.packageName]?.mode ?? AppFilterMode.none;
                           return AppFilterTile(
+                            key: ValueKey(app.packageName),
                             app: app,
                             mode: mode,
                             selected: selected.contains(app.packageName),

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
-import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/models/app_filter_entry.dart';
 import 'package:running_services_monitor/models/service_info.dart';
@@ -31,6 +29,7 @@ class AppFilterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      key: ValueKey(app.packageName),
       selected: selected,
       leading: selectionMode
           ? Checkbox(value: selected, onChanged: (_) => onToggle(app.packageName))
