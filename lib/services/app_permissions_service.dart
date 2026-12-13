@@ -7,7 +7,14 @@ class AppPermissionsService {
   AppPermissionsService(this.shizuku);
 
   Future<List<AppPermission>> list(String packageName) async {
-    final out = await shizuku.executeCommandTimeout('dumpsys package $packageName', logCommand: false) ?? '';
+    String out = '';
+    try {
+      out = await shizuku
+          .executeCommand('dumpsys package $packageName', logCommand: false)
+          .timeout(const Duration(seconds: 6), onTimeout: () => '') ?? '';
+    } catch (_) {
+      out = '';
+    }
     final result = <AppPermission>[];
     final requested = RegExp(r'^\s*(android\.permission\.[A-Z0-9_]+):\s*granted=(true|false)').allMatches(out);
     final seen = <String>{};
@@ -26,11 +33,4 @@ class AppPermission {
   final bool granted;
 
   const AppPermission({required this.name, required this.granted});
-
-  Future<String> executeCommandTimeout(String cmd, {bool logCommand = true}) {
-    return shizuku.executeCommand(cmd, logCommand: logCommand).timeout(
-      const Duration(seconds: 6),
-      onTimeout: () => '',
-    );
-  }
 }
