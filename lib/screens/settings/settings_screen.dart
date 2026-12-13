@@ -165,7 +165,7 @@ class SettingsScreen extends StatelessWidget {
               child: SegmentedButton<AutokillMode>(
                 segments: const [
                   ButtonSegment(value: AutokillMode.blacklist, label: Text('Blacklist')),
-                  ButtonSegment(value: AutokillMode.whitelist, label: Text('Not whitelist')),
+                  ButtonSegment(value: AutokillMode.allExceptWhitelist, label: Text('Not whitelist')),
                 ],
                 selected: {mode},
                 onSelectionChanged: (s) => getIt<SettingsBloc>().add(SettingsEvent.setAutokillMode(s.first)),

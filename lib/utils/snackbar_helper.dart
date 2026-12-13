@@ -22,7 +22,6 @@ class SnackBarHelper {
   }
 
   static void showError(BuildContext context, String message, {String? actionLabel}) {
-    if (!_enabled()) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(message),
       backgroundColor: Colors.red.shade700,

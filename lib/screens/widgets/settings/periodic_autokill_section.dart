@@ -19,12 +19,14 @@ class PeriodicAutokillSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SwitchListTile(
+              contentPadding: EdgeInsets.zero,
               title: const Text('Periodic autokill'),
               value: data.enabled,
               onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setPeriodicAutokillEnabled(v)),
             ),
             if (data.enabled)
               ListTile(
+                contentPadding: EdgeInsets.zero,
                 title: const Text('Interval (minutes)'),
                 trailing: DropdownButton<int>(
                   value: _nearest(data.minutes),

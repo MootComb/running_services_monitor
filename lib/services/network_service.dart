@@ -10,9 +10,9 @@ class NetworkService {
   NetworkService(this.shizuku);
 
   Future<List<NetworkConnectionInfo>> listConnections() async {
-    final tcp4 = await shizuku.executeCommand('cat /proc/net/tcp', logCommand: false) ?? '';
-    final tcp6 = await shizuku.executeCommand('cat /proc/net/tcp6', logCommand: false) ?? '';
-    final udp4 = await shizuku.executeCommand('cat /proc/net/udp', logCommand: false) ?? '';
+    final tcp4 = await _tryRead('/proc/net/tcp');
+    final tcp6 = await _tryRead('/proc/net/tcp6');
+    final udp4 = await _tryRead('/proc/net/udp');
     final combined = [
       ...NetworkConnectionParser.parseProcNetTcp(tcp4, 'tcp'),
       ...NetworkConnectionParser.parseProcNetTcp(tcp6, 'tcp6'),
@@ -20,5 +20,15 @@ class NetworkService {
     ];
     logInfo('network: tcp4=${tcp4.length} tcp6=${tcp6.length} udp=${udp4.length} parsed=${combined.length}');
     return combined;
+  }
+
+  Future<String> _tryRead(String path) async {
+    for (final cmd in ['cat $path', 'su -c "cat $path"']) {
+      try {
+        final out = await shizuku.executeCommand(cmd, logCommand: false).timeout(const Duration(seconds: 5));
+        if (out != null && out.trim().isNotEmpty) return out;
+      } catch (_) {}
+    }
+    return '';
   }
 }

@@ -13,19 +13,22 @@ class AutokillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: context.loc.autokill,
-      icon: const Icon(Icons.cleaning_services),
-      onPressed: () async {
-        final apps = getIt<HomeBloc>().state.value.allApps;
-        final filter = getIt<AppFilterBloc>().state.entries;
-        final mode = getIt<SettingsBloc>().state.settings.autokillMode;
-        final killed = await getIt<AutokillService>().killAllExcept(apps, filter, mode);
-        if (context.mounted) {
-          SnackBarHelper.showInfo(context, '${context.loc.autokillDone}: $killed');
-          getIt<HomeBloc>().add(const HomeEvent.loadData(silent: true, notify: false));
-        }
-      },
+    return Padding(
+      padding: const EdgeInsets.only(right: 20),
+      child: IconButton(
+        tooltip: context.loc.autokill,
+        icon: const Icon(Icons.cleaning_services),
+        onPressed: () async {
+          final apps = getIt<HomeBloc>().state.value.allApps;
+          final filter = getIt<AppFilterBloc>().state.entries;
+          final mode = getIt<SettingsBloc>().state.settings.autokillMode;
+          final killed = await getIt<AutokillService>().killAllExcept(apps, filter, mode);
+          if (context.mounted) {
+            SnackBarHelper.showInfo(context, '${context.loc.autokillDone}: $killed');
+            getIt<HomeBloc>().add(const HomeEvent.loadData(silent: true, notify: false));
+          }
+        },
+      ),
     );
   }
 }
