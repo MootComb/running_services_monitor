@@ -1109,4 +1109,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => '許可済み';
+  @override
+  String get denied => '拒否';
 }

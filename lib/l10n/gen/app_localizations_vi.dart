@@ -1152,4 +1152,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => 'Đã cấp';
+  @override
+  String get denied => 'Bị từ chối';
 }

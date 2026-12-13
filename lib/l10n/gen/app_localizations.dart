@@ -2158,6 +2158,8 @@ abstract class AppLocalizations {
   String get autokillMode;
   String get allExceptWhitelist;
   String get toolbar;
+  String get granted;
+  String get denied;
 }
 
 class _AppLocalizationsDelegate

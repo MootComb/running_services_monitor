@@ -1135,4 +1135,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => 'อนุญาตแล้ว';
+  @override
+  String get denied => 'ถูกปฏิเสธ';
 }

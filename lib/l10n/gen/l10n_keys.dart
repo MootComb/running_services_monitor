@@ -334,6 +334,8 @@ abstract class L10nKeys {
   static const autokillMode = 'autokillMode';
   static const allExceptWhitelist = 'allExceptWhitelist';
   static const toolbar = 'toolbar';
+  static const granted = 'granted';
+  static const denied = 'denied';
 }
 
 extension L10nResolver on AppLocalizations {

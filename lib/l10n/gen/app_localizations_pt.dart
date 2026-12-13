@@ -1157,4 +1157,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => 'Concedido';
+  @override
+  String get denied => 'Negado';
 }

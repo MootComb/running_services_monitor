@@ -414,5 +414,14 @@
   "rootStep1": "Abra o seu aplicativo gerenciador de Root (Magisk, KernelSU, APatch, etc.)",
   "rootStep2": "Vá para a seção/guia Superusuário",
   "rootStep3": "Encontre 'Running Services Monitor' na lista",
-  "rootStep4": "Ative a chave para conceder a permissão de root e reinicie o aplicativo"
+  "rootStep4": "Ative a chave para conceder a permissão de root e reinicie o aplicativo",
+  "showSnackBars": "Mostrar notificações",
+  "showDeviceMemory": "Mostrar memória do dispositivo",
+  "alwaysShowFiltered": "Sempre mostrar apps filtrados",
+  "autokillMode": "Modo de encerramento automático",
+  "allExceptWhitelist": "Tudo exceto lista branca",
+  "toolbar": "Barra de ferramentas",
+  "scanSignatures": "Verificar assinaturas",
+  "granted": "Concedido",
+  "denied": "Negado"
 }

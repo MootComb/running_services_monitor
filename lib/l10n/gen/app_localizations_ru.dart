@@ -1167,4 +1167,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get allExceptWhitelist => 'Все кроме белого списка';
   @override
   String get toolbar => 'Верхняя панель';
+  @override
+  String get granted => 'Разрешено';
+  @override
+  String get denied => 'Запрещено';
 }

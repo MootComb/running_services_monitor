@@ -419,5 +419,14 @@
   "rootStep1": "Öffnen Sie Ihre Root-Manager-App (Magisk, KernelSU, APatch usw.)",
   "rootStep2": "Gehen Sie zum Bereich 'Superuser'",
   "rootStep3": "Suchen Sie 'Running Services Monitor' in der Liste",
-  "rootStep4": "Aktivieren Sie den Schalter, um die Root-Berechtigung zu erteilen, und starten Sie die App neu"
+  "rootStep4": "Aktivieren Sie den Schalter, um die Root-Berechtigung zu erteilen, und starten Sie die App neu",
+  "showSnackBars": "Snackbars anzeigen",
+  "showDeviceMemory": "Gerätespeicher anzeigen",
+  "alwaysShowFiltered": "Gefilterte Apps immer anzeigen",
+  "autokillMode": "Autokill-Modus",
+  "allExceptWhitelist": "Alle außer Whitelist",
+  "toolbar": "Symbolleiste",
+  "scanSignatures": "Signaturen scannen",
+  "granted": "Erteilt",
+  "denied": "Verweigert"
 }

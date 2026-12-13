@@ -1151,4 +1151,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => 'Megadva';
+  @override
+  String get denied => 'Megtagadva';
 }

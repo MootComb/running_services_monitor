@@ -461,5 +461,7 @@
   "alwaysShowFiltered": "Всегда показывать отмеченные",
   "autokillMode": "Режим авто-стопа",
   "allExceptWhitelist": "Все кроме белого списка",
-  "toolbar": "Верхняя панель"
+  "toolbar": "Верхняя панель",
+  "granted": "Разрешено",
+  "denied": "Запрещено"
 }

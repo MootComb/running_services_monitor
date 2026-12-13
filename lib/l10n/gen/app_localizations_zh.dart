@@ -1088,4 +1088,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => '已授予';
+  @override
+  String get denied => '已拒绝';
 }

@@ -342,5 +342,14 @@
   "rootStep1": "আপনার রুট ম্যানেজার অ্যাপটি খুলুন (Magisk, KernelSU, APatch ইত্যাদি)",
   "rootStep2": "Superuser ট্যাব বা বিভাগে যান",
   "rootStep3": "তালিকায় 'Running Services Monitor' খুঁজুন",
-  "rootStep4": "রুট অনুমতি দেওয়ার জন্য সুইচটি টগল করুন, তারপর অ্যাপটি পুনরায় চালু করুন"
+  "rootStep4": "রুট অনুমতি দেওয়ার জন্য সুইচটি টগল করুন, তারপর অ্যাপটি পুনরায় চালু করুন",
+  "showSnackBars": "স্ন্যাকবার দেখান",
+  "showDeviceMemory": "ডিভাইস মেমোরি দেখান",
+  "alwaysShowFiltered": "সর্বদা ফিল্টার করা অ্যাপ দেখান",
+  "autokillMode": "অটোকিল মোড",
+  "allExceptWhitelist": "হোয়াইটলিস্ট ছাড়া সব",
+  "toolbar": "টুলবার",
+  "scanSignatures": "সিগনেচার স্ক্যান করুন",
+  "granted": "অনুমোদিত",
+  "denied": "অস্বীকৃত"
 }

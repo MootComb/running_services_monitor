@@ -1155,4 +1155,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => 'অনুমোদিত';
+  @override
+  String get denied => 'অস্বীকৃত';
 }

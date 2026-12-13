@@ -1161,4 +1161,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => 'Diberikan';
+  @override
+  String get denied => 'Ditolak';
 }

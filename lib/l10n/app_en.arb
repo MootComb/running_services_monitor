@@ -492,5 +492,7 @@
   "alwaysShowFiltered": "Always show filtered apps",
   "autokillMode": "Autokill mode",
   "allExceptWhitelist": "All except whitelist",
-  "toolbar": "Toolbar"
+  "toolbar": "Toolbar",
+  "granted": "Granted",
+  "denied": "Denied"
 }

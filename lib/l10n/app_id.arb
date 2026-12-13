@@ -414,5 +414,14 @@
   "rootStep1": "Buka aplikasi Manajer Root Anda (Magisk, KernelSU, APatch, dll.)",
   "rootStep2": "Buka tab/bagian Superuser",
   "rootStep3": "Temukan 'Running Services Monitor' dalam daftar",
-  "rootStep4": "Aktifkan sakelar untuk memberikan izin root, lalu mulai ulang aplikasi"
+  "rootStep4": "Aktifkan sakelar untuk memberikan izin root, lalu mulai ulang aplikasi",
+  "showSnackBars": "Tampilkan snackbar",
+  "showDeviceMemory": "Tampilkan memori perangkat",
+  "alwaysShowFiltered": "Selalu tampilkan aplikasi terfilter",
+  "autokillMode": "Mode autokill",
+  "allExceptWhitelist": "Semua kecuali daftar putih",
+  "toolbar": "Toolbar",
+  "scanSignatures": "Pindai tanda tangan",
+  "granted": "Diberikan",
+  "denied": "Ditolak"
 }

@@ -2270,4 +2270,8 @@ class AppLocalizationsDeAt extends AppLocalizationsDe {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => 'Erteilt';
+  @override
+  String get denied => 'Verweigert';
 }

@@ -1147,4 +1147,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => 'अनुमत';
+  @override
+  String get denied => 'अस्वीकृत';
 }

@@ -419,5 +419,14 @@
   "rootStep1": "เปิดแอปตัวจัดการ Root ของคุณ (Magisk, KernelSU, APatch ฯลฯ)",
   "rootStep2": "ไปที่ส่วนหรือแท็บ Superuser",
   "rootStep3": "ค้นหา 'Running Services Monitor' ในรายการ",
-  "rootStep4": "เปิดสวิตช์เพื่ออนุญาตสิทธิ์ Root จากนั้นรีสตาร์ทแอป"
+  "rootStep4": "เปิดสวิตช์เพื่ออนุญาตสิทธิ์ Root จากนั้นรีสตาร์ทแอป",
+  "showSnackBars": "แสดงสแน็กบาร์",
+  "showDeviceMemory": "แสดงหน่วยความจำอุปกรณ์",
+  "alwaysShowFiltered": "แสดงแอปที่กรองแล้วเสมอ",
+  "autokillMode": "โหมดปิดอัตโนมัติ",
+  "allExceptWhitelist": "ทั้งหมดยกเว้นไวท์ลิสต์",
+  "toolbar": "แถบเครื่องมือ",
+  "scanSignatures": "สแกนลายเซ็น",
+  "granted": "อนุญาตแล้ว",
+  "denied": "ถูกปฏิเสธ"
 }

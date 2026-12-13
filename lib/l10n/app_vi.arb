@@ -419,5 +419,14 @@
   "rootStep1": "Mở ứng dụng Quản lý Root (Magisk, KernelSU, APatch, v.v.)",
   "rootStep2": "Đi tới phần/tab Superuser",
   "rootStep3": "Tìm 'Running Services Monitor' trong danh sách",
-  "rootStep4": "Bật công tắc để cấp quyền root, sau đó khởi động lại ứng dụng"
+  "rootStep4": "Bật công tắc để cấp quyền root, sau đó khởi động lại ứng dụng",
+  "showSnackBars": "Hiển thị thông báo",
+  "showDeviceMemory": "Hiển thị bộ nhớ thiết bị",
+  "alwaysShowFiltered": "Luôn hiển thị ứng dụng đã lọc",
+  "autokillMode": "Chế độ tự động dừng",
+  "allExceptWhitelist": "Tất cả trừ danh sách trắng",
+  "toolbar": "Thanh công cụ",
+  "scanSignatures": "Quét chữ ký",
+  "granted": "Đã cấp",
+  "denied": "Bị từ chối"
 }

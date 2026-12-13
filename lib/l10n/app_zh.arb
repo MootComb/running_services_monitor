@@ -342,5 +342,14 @@
   "rootStep1": "打开您的 Root管理器应用（Magisk、KernelSU、APatch 等）",
   "rootStep2": "进入超级用户（Superuser）选项卡/区域",
   "rootStep3": "在列表中找到 'Running Services Monitor'",
-  "rootStep4": "打开开关授予 Root 权限，然后重新启动应用"
+  "rootStep4": "打开开关授予 Root 权限，然后重新启动应用",
+  "showSnackBars": "显示通知",
+  "showDeviceMemory": "显示设备内存",
+  "alwaysShowFiltered": "始终显示筛选的应用",
+  "autokillMode": "自动终止模式",
+  "allExceptWhitelist": "除白名单外全部",
+  "toolbar": "工具栏",
+  "scanSignatures": "扫描签名",
+  "granted": "已授予",
+  "denied": "已拒绝"
 }

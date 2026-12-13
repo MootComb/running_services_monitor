@@ -2271,4 +2271,8 @@ class AppLocalizationsFrCa extends AppLocalizationsFr {
   String get allExceptWhitelist => 'All except whitelist';
   @override
   String get toolbar => 'Toolbar';
+  @override
+  String get granted => 'Accordé';
+  @override
+  String get denied => 'Refusé';
 }

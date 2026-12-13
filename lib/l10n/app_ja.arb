@@ -416,5 +416,14 @@
   "rootStep1": "Root管理アプリ（Magisk、KernelSU、APatchなど）を開きます",
   "rootStep2": "スーパーユーザー（Superuser）タブまたはセクションに移動します",
   "rootStep3": "リストから「Running Services Monitor」を見つけます",
-  "rootStep4": "スイッチをオンにしてRoot権限を許可し、アプリを再起動します"
+  "rootStep4": "スイッチをオンにしてRoot権限を許可し、アプリを再起動します",
+  "showSnackBars": "スナックバーを表示",
+  "showDeviceMemory": "デバイスメモリを表示",
+  "alwaysShowFiltered": "フィルタされたアプリを常に表示",
+  "autokillMode": "自動終了モード",
+  "allExceptWhitelist": "ホワイトリスト以外すべて",
+  "toolbar": "ツールバー",
+  "scanSignatures": "署名をスキャン",
+  "granted": "許可済み",
+  "denied": "拒否"
 }

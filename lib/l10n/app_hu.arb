@@ -426,5 +426,14 @@
   "rootStep1": "Nyissa meg a Root kezelő alkalmazást (Magisk, KernelSU, APatch stb.)",
   "rootStep2": "Menjen a Superuser fülre/részre",
   "rootStep3": "Keresse meg a 'Running Services Monitor' elemet a listában",
-  "rootStep4": "Kapcsolja be a kapcsolót a root engedély megadásához, majd indítsa újra az alkalmazást"
+  "rootStep4": "Kapcsolja be a kapcsolót a root engedély megadásához, majd indítsa újra az alkalmazást",
+  "showSnackBars": "Snackbarok megjelenítése",
+  "showDeviceMemory": "Eszközmemória megjelenítése",
+  "alwaysShowFiltered": "Szűrt alkalmazások mindig láthatók",
+  "autokillMode": "Autokill mód",
+  "allExceptWhitelist": "Minden, kivéve fehérlista",
+  "toolbar": "Eszköztár",
+  "scanSignatures": "Aláírások vizsgálata",
+  "granted": "Megadva",
+  "denied": "Megtagadva"
 }
