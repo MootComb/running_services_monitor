@@ -19,6 +19,8 @@ abstract class AppSettings with _$AppSettings {
     @Default(true) bool showNetwork,
     @Default(true) bool showTimeline,
     @Default(true) bool showConfirmations,
+    @Default(false) bool periodicAutokillEnabled,
+    @Default(30) int periodicAutokillIntervalMinutes,
   }) = _AppSettings;
 
   factory AppSettings.fromJson(Map<String, dynamic> json) => _$AppSettingsFromJson(json);
