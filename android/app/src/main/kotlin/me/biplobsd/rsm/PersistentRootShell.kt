@@ -1,5 +1,6 @@
 package me.biplobsd.rsm
 
+import android.util.Log
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
@@ -26,9 +27,10 @@ object PersistentRootShell {
             reader = BufferedReader(InputStreamReader(process!!.inputStream))
             running = true
             readerThread = Thread { readLoop() }.also { it.isDaemon = true; it.start() }
+            Log.d("RSM", "PersistentRootShell started")
             true
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e("RSM", "PersistentRootShell start failed", e)
             false
         }
     }
@@ -53,6 +55,7 @@ object PersistentRootShell {
     }
 
     fun execute(command: String, timeoutMs: Long = 15000): ShellResult {
+        val start = System.currentTimeMillis()
         if (!ensureStarted()) {
             running = false
             if (!ensureStarted()) return ShellResult(-1, "root shell not started")
@@ -70,9 +73,14 @@ object PersistentRootShell {
         }
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
-            results.remove(id)?.let { return ShellResult(0, it) }
+            val r = results.remove(id)
+            if (r != null) {
+                Log.d("RSM", "exec cmd=${command.take(60)} len=${r.length} ms=${System.currentTimeMillis() - start}")
+                return ShellResult(0, r)
+            }
             Thread.sleep(20)
         }
+        Log.w("RSM", "exec TIMEOUT cmd=${command.take(60)} ms=${System.currentTimeMillis() - start}")
         return ShellResult(-1, "timeout")
     }
 
