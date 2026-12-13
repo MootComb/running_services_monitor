@@ -14,6 +14,12 @@ _$AppSettingsImpl _$$AppSettingsImplFromJson(Map<String, dynamic> json) => _$App
   showNetwork: json['showNetwork'] as bool? ?? true,
   showTimeline: json['showTimeline'] as bool? ?? true,
   showConfirmations: json['showConfirmations'] as bool? ?? true,
+  showSnackBars: json['showSnackBars'] as bool? ?? true,
+  showDeviceMemory: json['showDeviceMemory'] as bool? ?? true,
+  alwaysShowFiltered: json['alwaysShowFiltered'] as bool? ?? true,
+  autokillMode: $enumDecode(_$AutokillModeEnumMap, json['autokillMode'], unknownValue: AutokillMode.blacklist),
+  toolbarActions: (json['toolbarActions'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const ['search', 'refresh', 'autokill', 'filter', 'monitor', 'settings'],
+  toolbarHidden: (json['toolbarHidden'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
   periodicAutokillEnabled: json['periodicAutokillEnabled'] as bool? ?? false,
   periodicAutokillIntervalMinutes: (json['periodicAutokillIntervalMinutes'] as num?)?.toInt() ?? 30,
 );
@@ -30,6 +36,12 @@ Map<String, dynamic> _$$AppSettingsImplToJson(_$AppSettingsImpl instance) => <St
   'showNetwork': instance.showNetwork,
   'showTimeline': instance.showTimeline,
   'showConfirmations': instance.showConfirmations,
+  'showSnackBars': instance.showSnackBars,
+  'showDeviceMemory': instance.showDeviceMemory,
+  'alwaysShowFiltered': instance.alwaysShowFiltered,
+  'autokillMode': _$AutokillModeEnumMap[instance.autokillMode]!,
+  'toolbarActions': instance.toolbarActions,
+  'toolbarHidden': instance.toolbarHidden,
   'periodicAutokillEnabled': instance.periodicAutokillEnabled,
   'periodicAutokillIntervalMinutes': instance.periodicAutokillIntervalMinutes,
 };
@@ -38,4 +50,9 @@ const _$AppControlModeEnumMap = {
   AppControlMode.off: 'off',
   AppControlMode.top: 'top',
   AppControlMode.tab: 'tab',
+};
+
+const _$AutokillModeEnumMap = {
+  AutokillMode.blacklist: 'blacklist',
+  AutokillMode.allExceptWhitelist: 'allExceptWhitelist',
 };

@@ -5,6 +5,8 @@ part 'app_settings.g.dart';
 
 enum AppControlMode { off, top, tab }
 
+enum AutokillMode { blacklist, allExceptWhitelist }
+
 @freezed
 abstract class AppSettings with _$AppSettings {
   const factory AppSettings({
@@ -19,6 +21,12 @@ abstract class AppSettings with _$AppSettings {
     @Default(true) bool showNetwork,
     @Default(true) bool showTimeline,
     @Default(true) bool showConfirmations,
+    @Default(true) bool showSnackBars,
+    @Default(true) bool showDeviceMemory,
+    @Default(true) bool alwaysShowFiltered,
+    @Default(AutokillMode.blacklist) AutokillMode autokillMode,
+    @Default(['search', 'refresh', 'autokill', 'filter', 'monitor', 'settings']) List<String> toolbarActions,
+    @Default([]) List<String> toolbarHidden,
     @Default(false) bool periodicAutokillEnabled,
     @Default(30) int periodicAutokillIntervalMinutes,
   }) = _AppSettings;

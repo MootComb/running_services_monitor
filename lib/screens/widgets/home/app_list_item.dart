@@ -7,7 +7,6 @@ import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
-import 'package:running_services_monitor/l10n/gen/l10n_keys.dart';
 import 'package:running_services_monitor/models/service_info.dart';
 import 'package:running_services_monitor/utils/format_utils.dart';
 import 'package:running_services_monitor/utils/snackbar_helper.dart';
@@ -27,65 +26,29 @@ class AppListItem extends StatelessWidget {
     final loc = context.loc;
     final processCount = appInfo.processCount;
     final serviceCount = appInfo.services.length;
-    final subtitleText = _buildSubtitleText(loc, serviceCount, processCount);
+    final subtitleText = buildSubtitleText(loc, serviceCount, processCount);
 
     return ListTile(
-      leading: Hero(
-        tag: 'app-icon-$tabIndex-${appInfo.packageName}',
-        child: AppIcon(appInfo: appInfo, size: 40),
-      ),
+      leading: Hero(tag: 'app-icon-$tabIndex-${appInfo.packageName}', child: AppIcon(appInfo: appInfo, size: 40)),
       title: AppNameText(packageName: appInfo.packageName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppStyles.titleStyle),
-      subtitle: Builder(
-        builder: (context) {
-          final users = <String>{};
-          if (appInfo.user != null && appInfo.user!.isNotEmpty) users.add(appInfo.user!);
-          for (final service in appInfo.services) users.add(service.user);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(subtitleText, style: Theme.of(context).textTheme.bodySmall),
-                  const Spacer(),
-                  BlocSelector<HomeBloc, HomeState, bool>(
-                    bloc: getIt<HomeBloc>(),
-                    selector: (state) => state.value.isLoadingRam && appInfo.totalRamInKb <= 0,
-                    builder: (context, showSkeleton) => Skeletonizer(
-                      enabled: showSkeleton,
-                      child: Text(showSkeleton ? '00.0 MB' : appInfo.totalRamInKb.formatRam(), style: AppStyles.captionStyle),
-                    ),
-                  ),
-                ],
-              ),
-              AppStyles.spacingH4,
-              Wrap(
-                spacing: 4,
-                runSpacing: 2,
-                children: [
-                  if (appInfo.isActive) StatusBadge(label: loc.active, color: Colors.green),
-                  if (appInfo.isCached) StatusBadge(label: loc.cached, color: Colors.grey),
-                  if (appInfo.hasServices) StatusBadge(label: loc.services, color: Colors.blue),
-                  for (final user in users) StatusBadge(label: '${loc.user} $user', color: Colors.indigo),
-                ],
-              ),
-            ],
-          );
-        },
+      subtitle: AppListItemSubtitle(appInfo: appInfo, subtitleText: subtitleText),
+      trailing: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: IconButton(
+          icon: const Icon(Icons.stop_circle_outlined),
+          tooltip: loc.stopAllServices,
+          onPressed: appInfo.isCoreApp || appInfo.pids.isEmpty ? null : () => stop(context),
+        ),
       ),
-      trailing: IconButton(
-        icon: const Icon(Icons.stop_circle_outlined),
-        tooltip: loc.stopAllServices,
-        onPressed: appInfo.isCoreApp || appInfo.pids.isEmpty ? null : () => _stop(context),
-      ),
-      onTap: () => _onTap(context),
+      onTap: () => onTap(context),
     );
   }
 
-  void _onTap(BuildContext context) {
+  void onTap(BuildContext context) {
     context.push('/app-details', extra: {'packageName': appInfo.packageName, 'tabIndex': tabIndex});
   }
 
-  Future<void> _stop(BuildContext context) async {
+  Future<void> stop(BuildContext context) async {
     final loc = context.loc;
     final showConf = getIt<SettingsBloc>().state.settings.showConfirmations;
     if (showConf) {
@@ -104,6 +67,7 @@ class AppListItem extends StatelessWidget {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(loc.cancel)),
+            const SizedBox(width: 8),
             FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(loc.stop)),
           ],
         ),
@@ -128,12 +92,56 @@ class AppListItem extends StatelessWidget {
     );
   }
 
-  String _buildSubtitleText(dynamic loc, int serviceCount, int processCount) {
+  String buildSubtitleText(dynamic loc, int serviceCount, int processCount) {
     final hasService = serviceCount > 0;
     final hasProcess = processCount > 0;
     if (hasService && hasProcess) return loc.service_process_string(serviceCount, processCount);
     if (hasService) return loc.service_string(serviceCount);
     if (hasProcess) return loc.process_string(processCount);
     return '';
+  }
+}
+
+class AppListItemSubtitle extends StatelessWidget {
+  final AppProcessInfo appInfo;
+  final String subtitleText;
+
+  const AppListItemSubtitle({super.key, required this.appInfo, required this.subtitleText});
+
+  @override
+  Widget build(BuildContext context) {
+    final users = <String>{};
+    if (appInfo.user != null && appInfo.user!.isNotEmpty) users.add(appInfo.user!);
+    for (final service in appInfo.services) users.add(service.user);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(subtitleText, style: Theme.of(context).textTheme.bodySmall),
+            const Spacer(),
+            BlocSelector<HomeBloc, HomeState, bool>(
+              bloc: getIt<HomeBloc>(),
+              selector: (state) => state.value.isLoadingRam && appInfo.totalRamInKb <= 0,
+              builder: (context, showSkeleton) => Skeletonizer(
+                enabled: showSkeleton,
+                child: Text(showSkeleton ? '00.0 MB' : appInfo.totalRamInKb.formatRam(), style: AppStyles.captionStyle),
+              ),
+            ),
+          ],
+        ),
+        AppStyles.spacingH4,
+        Wrap(
+          spacing: 4,
+          runSpacing: 2,
+          children: [
+            if (appInfo.isActive) StatusBadge(label: context.loc.active, color: Colors.green),
+            if (appInfo.isCached) StatusBadge(label: context.loc.cached, color: Colors.grey),
+            if (appInfo.hasServices) StatusBadge(label: context.loc.services, color: Colors.blue),
+            for (final user in users) StatusBadge(label: '${context.loc.user} $user', color: Colors.indigo),
+          ],
+        ),
+      ],
+    );
   }
 }

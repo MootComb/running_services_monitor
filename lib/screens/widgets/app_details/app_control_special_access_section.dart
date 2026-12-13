@@ -3,17 +3,37 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:running_services_monitor/bloc/app_control_bloc/app_control_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
 import 'package:running_services_monitor/core/extensions.dart';
+import 'package:running_services_monitor/services/app_ops_service.dart';
 
-class AppControlSpecialAccessSection extends StatelessWidget {
+class AppControlSpecialAccessSection extends StatefulWidget {
   final String packageName;
 
   const AppControlSpecialAccessSection({super.key, required this.packageName});
 
-  static const ops = [
-    'SYSTEM_ALERT_WINDOW',
-    'RUN_IN_BACKGROUND',
-    'BOOT_COMPLETED',
-  ];
+  @override
+  State<AppControlSpecialAccessSection> createState() => AppControlSpecialAccessSectionState();
+}
+
+class AppControlSpecialAccessSectionState extends State<AppControlSpecialAccessSection> {
+  Map<String, String> modes = {};
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  Future<void> load() async {
+    final service = context.read<AppOpsService>();
+    final list = await service.list(widget.packageName);
+    if (mounted) {
+      setState(() {
+        modes = list;
+        loading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,18 +46,26 @@ class AppControlSpecialAccessSection extends StatelessWidget {
           children: [
             Text(context.loc.specialAccess, style: AppStyles.titleStyle),
             AppStyles.spacingH8,
-            ...ops.map((op) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(op, style: AppStyles.bodyStyle),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextButton(onPressed: () => context.read<AppControlBloc>().add(AppControlEvent.setAppOp(packageName, op, 'allow')), child: Text(context.loc.allow)),
-                  TextButton(onPressed: () => context.read<AppControlBloc>().add(AppControlEvent.setAppOp(packageName, op, 'ignore')), child: Text(context.loc.ignore)),
-                  TextButton(onPressed: () => context.read<AppControlBloc>().add(AppControlEvent.setAppOp(packageName, op, 'deny')), child: Text(context.loc.deny)),
-                ],
-              ),
-            )),
+            if (loading)
+              const Center(child: CircularProgressIndicator())
+            else
+              ...modes.entries.map((e) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(e.key, style: AppStyles.bodyStyle),
+                subtitle: SegmentedButton<String>(
+                  segments: [
+                    ButtonSegment(value: 'allow', label: Text(context.loc.allow)),
+                    ButtonSegment(value: 'default', label: Text(context.loc.ignore)),
+                    ButtonSegment(value: 'deny', label: Text(context.loc.deny)),
+                  ],
+                  selected: {e.value == 'default' ? 'default' : e.value},
+                  onSelectionChanged: (s) {
+                    final mode = s.first;
+                    context.read<AppControlBloc>().add(AppControlEvent.setAppOp(widget.packageName, e.key, mode));
+                    setState(() => modes[e.key] = mode);
+                  },
+                ),
+              )),
           ],
         ),
       ),
