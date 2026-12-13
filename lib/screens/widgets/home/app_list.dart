@@ -12,7 +12,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'app_list_item.dart';
 import '../common/empty_list_state.dart';
 import '../common/custom_scroll_provider.dart';
-import '../ram/ram_bar.dart';
+import 'home_ram_bar_gate.dart';
 import '../common/sliver_refresh_indicator.dart';
 
 class AppList extends StatefulWidget {
