@@ -1,0 +1,41 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_settings.dart';
+
+_$AppSettingsImpl _$$AppSettingsImplFromJson(Map<String, dynamic> json) => _$AppSettingsImpl(
+  autoRefreshInterval: json['autoRefreshInterval'] == null ? const Duration(seconds: 3) : Duration(microseconds: (json['autoRefreshInterval'] as num).toInt()),
+  autoRefreshEnabled: json['autoRefreshEnabled'] as bool? ?? false,
+  appControlMode: $enumDecode(_$AppControlModeEnumMap, json['appControlMode'], unknownValue: AppControlMode.tab),
+  showProcessTree: json['showProcessTree'] as bool? ?? true,
+  showWakelocks: json['showWakelocks'] as bool? ?? true,
+  showJobs: json['showJobs'] as bool? ?? true,
+  showPersistence: json['showPersistence'] as bool? ?? true,
+  showSecurity: json['showSecurity'] as bool? ?? true,
+  showNetwork: json['showNetwork'] as bool? ?? true,
+  showTimeline: json['showTimeline'] as bool? ?? true,
+  showConfirmations: json['showConfirmations'] as bool? ?? true,
+  periodicAutokillEnabled: json['periodicAutokillEnabled'] as bool? ?? false,
+  periodicAutokillIntervalMinutes: (json['periodicAutokillIntervalMinutes'] as num?)?.toInt() ?? 30,
+);
+
+Map<String, dynamic> _$$AppSettingsImplToJson(_$AppSettingsImpl instance) => <String, dynamic>{
+  'autoRefreshInterval': instance.autoRefreshInterval.inMicroseconds,
+  'autoRefreshEnabled': instance.autoRefreshEnabled,
+  'appControlMode': _$AppControlModeEnumMap[instance.appControlMode]!,
+  'showProcessTree': instance.showProcessTree,
+  'showWakelocks': instance.showWakelocks,
+  'showJobs': instance.showJobs,
+  'showPersistence': instance.showPersistence,
+  'showSecurity': instance.showSecurity,
+  'showNetwork': instance.showNetwork,
+  'showTimeline': instance.showTimeline,
+  'showConfirmations': instance.showConfirmations,
+  'periodicAutokillEnabled': instance.periodicAutokillEnabled,
+  'periodicAutokillIntervalMinutes': instance.periodicAutokillIntervalMinutes,
+};
+
+const _$AppControlModeEnumMap = {
+  AppControlMode.off: 'off',
+  AppControlMode.top: 'top',
+  AppControlMode.tab: 'tab',
+};
