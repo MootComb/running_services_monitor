@@ -467,5 +467,7 @@
   "securityPatch": "Security patch",
   "buildFingerprint": "Build fingerprint",
   "sdkVersion": "SDK version",
-  "adbEnabled": "ADB enabled"
+  "adbEnabled": "ADB enabled",
+  "appControlTab": "Show App Control tab",
+  "appControlTabHint": "Freeze, disable, uninstall"
 }

@@ -436,5 +436,7 @@
   "securityPatch": "Патч безопасности",
   "buildFingerprint": "Отпечаток сборки",
   "sdkVersion": "Версия SDK",
-  "adbEnabled": "ADB включён"
+  "adbEnabled": "ADB включён",
+  "appControlTab": "Показывать вкладку App Control",
+  "appControlTabHint": "Заморозка, отключение, удаление"
 }

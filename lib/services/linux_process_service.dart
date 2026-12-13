@@ -9,21 +9,13 @@ class LinuxProcessService {
   LinuxProcessService(this._shizuku);
 
   Future<List<LinuxProcessInfo>> listProcesses() async {
-    final out = await _shizuku.executeCommand('ps -A -o USER,PID,PPID,S,NAME', logCommand: false) ?? '';
-    final processes = LinuxProcessParser.parsePsOutput(out);
-    final exeMap = await _exeMap();
-    return processes.map((p) => p.copyWith(exePath: exeMap[p.pid])).toList();
-  }
-
-  Future<Map<int, String>> _exeMap() async {
-    final out = await _shizuku.executeCommand('ls -l /proc/[0-9]*/exe 2>/dev/null', logCommand: false) ?? '';
-    final map = <int, String>{};
-    final re = RegExp(r'/proc/(\d+)/exe -> (\S+)');
-    for (final m in re.allMatches(out)) {
-      final pid = int.tryParse(m.group(1) ?? '');
-      if (pid != null) map[pid] = m.group(2) ?? '';
+    final out = await _shizuku.executeCommand('ps -A -o USER,PID,PPID,S,NAME 2>/dev/null', logCommand: false) ?? '';
+    var processes = LinuxProcessParser.parsePsOutput(out);
+    if (processes.isEmpty) {
+      final fallback = await _shizuku.executeCommand('for p in /proc/[0-9]*; do echo "$(stat -c %U $p) $(basename $p) $(awk \'/^PPid/{print $2}\' $p/status 2>/dev/null) $(awk \'/^Name/{print $2}\' $p/comm 2>/dev/null)"; done', logCommand: false) ?? '';
+      processes = LinuxProcessParser.parseFallback(fallback);
     }
-    return map;
+    return processes;
   }
 
   Future<Map<int, List<LinuxProcessInfo>>> buildTree() async {

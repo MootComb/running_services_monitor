@@ -9,9 +9,12 @@ class SecurityStatusService {
   SecurityStatusService(this._shizuku);
 
   Future<SecurityStatus> fetchStatus() async {
-    final getprop = await _shizuku.executeCommand('getprop', logCommand: false) ?? '';
-    final selinux = await _shizuku.executeCommand('getenforce', logCommand: false) ?? '';
-    final adb = await _shizuku.executeCommand('settings get global adb_enabled', logCommand: false) ?? '';
+    var getprop = await _shizuku.executeCommand('getprop', logCommand: false) ?? '';
+    if (getprop.isEmpty) {
+      getprop = await _shizuku.executeCommand('getprop | cat', logCommand: false) ?? '';
+    }
+    final selinux = await _shizuku.executeCommand('getenforce 2>/dev/null || echo Unknown', logCommand: false) ?? '';
+    final adb = await _shizuku.executeCommand('settings get global adb_enabled 2>/dev/null', logCommand: false) ?? '';
     return SecurityStatusParser.parse(
       getprop,
       selinuxOutput: selinux,

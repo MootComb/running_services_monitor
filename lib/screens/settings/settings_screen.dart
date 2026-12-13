@@ -72,7 +72,8 @@ class SettingsScreen extends StatelessWidget {
               return Column(
                 children: [
                   SwitchListTile(
-                    title: Text(context.loc.appControl),
+                    title: Text(context.loc.appControlTab),
+                    subtitle: Text(context.loc.appControlTabHint),
                     value: s.appControlInDetails,
                     onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setAppControlInDetails(v)),
                   ),
