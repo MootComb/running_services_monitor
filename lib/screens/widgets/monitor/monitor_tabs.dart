@@ -40,10 +40,10 @@ class _TreeTab extends StatelessWidget {
         return state.when(
           initial: () => const Center(child: CircularProgressIndicator()),
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (m) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(m), const SizedBox(height: 8), FilledButton(onPressed: () => context.read<ProcessTreeBloc>().add(const ProcessTreeEvent.load()), child: const Text('Retry'))])),
+          error: (m) => _errorRetry(context, m, () => context.read<ProcessTreeBloc>().add(const ProcessTreeEvent.load())),
           loaded: (processes, tree) {
             if (processes.isEmpty) return Center(child: Text(context.loc.noEvents));
-            final roots = tree[0] ?? processes.where((p) => p.ppid == 0).toList();
+            final roots = processes.where((p) => p.ppid == 0 || p.ppid == p.pid).toList();
             return ListView(
               padding: AppStyles.padding16,
               children: roots.map((r) => _TreeNode(node: r, tree: tree, depth: 0)).toList(),
@@ -88,7 +88,7 @@ class _TreeNodeState extends State<_TreeNode> {
                 Expanded(
                   child: Text('${widget.node.pid} ${widget.node.name}', style: AppStyles.bodyStyle),
                 ),
-                Text('ppid=${widget.node.ppid}', style: AppStyles.captionStyle),
+                Text('ppid=${widget.node.ppid}${widget.node.oomScoreAdj != null ? " oom=${widget.node.oomScoreAdj}" : ""}', style: AppStyles.captionStyle),
               ],
             ),
           ),
@@ -106,7 +106,7 @@ class _WakelockTab extends StatelessWidget {
       builder: (context, state) => state.when(
         initial: () => const Center(child: CircularProgressIndicator()),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (m) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(m), FilledButton(onPressed: () => context.read<WakelockBloc>().add(const WakelockEvent.load()), child: const Text('Retry'))])),
+        error: (m) => _errorRetry(context, m, () => context.read<WakelockBloc>().add(const WakelockEvent.load())),
         loaded: (list) => list.isEmpty
             ? Center(child: Text(context.loc.noEvents))
             : ListView.builder(
@@ -116,7 +116,7 @@ class _WakelockTab extends StatelessWidget {
                   final w = list[i];
                   return ListTile(
                     title: Text(w.name, style: AppStyles.bodyStyle),
-                    subtitle: Text(w.isHeld ? 'held ${w.heldMs ?? 0} ms' : 'released'),
+                    subtitle: Text('${w.type ?? ""} held ${w.heldMs ?? 0} ms${w.ownerUid != null ? " uid=${w.ownerUid}" : ""}'),
                     trailing: Icon(w.isHeld ? Icons.lock : Icons.lock_open, color: w.isHeld ? Colors.orange : Colors.grey),
                   );
                 },
@@ -133,7 +133,7 @@ class _JobsTab extends StatelessWidget {
       builder: (context, state) => state.when(
         initial: () => const Center(child: CircularProgressIndicator()),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (m) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(m), FilledButton(onPressed: () => context.read<JobsBloc>().add(const JobsEvent.load()), child: const Text('Retry'))])),
+        error: (m) => _errorRetry(context, m, () => context.read<JobsBloc>().add(const JobsEvent.load())),
         loaded: (jobs) => jobs.isEmpty
             ? Center(child: Text(context.loc.noEvents))
             : ListView.builder(
@@ -141,7 +141,8 @@ class _JobsTab extends StatelessWidget {
                 itemCount: jobs.length,
                 itemBuilder: (c, i) => ListTile(
                   title: Text('${jobs[i].packageName} #${jobs[i].jobId}', style: AppStyles.bodyStyle),
-                  subtitle: Text(jobs[i].service ?? ''),
+                  subtitle: Text('${jobs[i].service ?? ""}${jobs[i].isPeriodic ? " periodic ${jobs[i].intervalMs ?? 0}ms" : ""}'),
+                  trailing: jobs[i].isRunning ? const Icon(Icons.play_circle, color: Colors.green) : null,
                 ),
               ),
       ),
@@ -156,7 +157,7 @@ class _PersistenceTab extends StatelessWidget {
       builder: (context, state) => state.when(
         initial: () => const Center(child: CircularProgressIndicator()),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (m) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(m), FilledButton(onPressed: () => context.read<PersistenceBloc>().add(const PersistenceEvent.load()), child: const Text('Retry'))])),
+        error: (m) => _errorRetry(context, m, () => context.read<PersistenceBloc>().add(const PersistenceEvent.load())),
         loaded: (entries) => entries.isEmpty
             ? Center(child: Text(context.loc.noEvents))
             : ListView.builder(
@@ -179,11 +180,12 @@ class _SecurityTab extends StatelessWidget {
       builder: (context, state) => state.when(
         initial: () => const Center(child: CircularProgressIndicator()),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (m) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(m), FilledButton(onPressed: () => context.read<SecurityStatusBloc>().add(const SecurityStatusEvent.load()), child: const Text('Retry'))])),
+        error: (m) => _errorRetry(context, m, () => context.read<SecurityStatusBloc>().add(const SecurityStatusEvent.load())),
         loaded: (s) => ListView(
           padding: AppStyles.padding16,
           children: [
             ListTile(title: Text(context.loc.selinux), subtitle: Text(s.selinuxMode ?? 'n/a')),
+            ListTile(title: Text('Verified Boot'), subtitle: Text(s.verifiedBoot ?? 'n/a')),
             ListTile(title: Text(context.loc.securityPatch), subtitle: Text(s.securityPatch ?? 'n/a')),
             ListTile(title: Text(context.loc.buildFingerprint), subtitle: Text(s.buildFingerprint ?? 'n/a')),
             ListTile(title: Text(context.loc.sdkVersion), subtitle: Text((s.sdkVersion ?? 0).toString())),
@@ -202,7 +204,7 @@ class _NetworkTab extends StatelessWidget {
       builder: (context, state) => state.when(
         initial: () => const Center(child: CircularProgressIndicator()),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (m) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(m), FilledButton(onPressed: () => context.read<NetworkBloc>().add(const NetworkEvent.load()), child: const Text('Retry'))])),
+        error: (m) => _errorRetry(context, m, () => context.read<NetworkBloc>().add(const NetworkEvent.load())),
         loaded: (list) => list.isEmpty
             ? Center(child: Text(context.loc.noEvents))
             : ListView.builder(
@@ -211,8 +213,8 @@ class _NetworkTab extends StatelessWidget {
                 itemBuilder: (c, i) {
                   final n = list[i];
                   return ListTile(
-                    title: Text('uid=${n.uid} ${n.protocol ?? ''}'),
-                    subtitle: Text('${n.localAddress}:${n.localPort} -> ${n.remoteAddress}:${n.remotePort} (${n.state ?? ''})'),
+                    title: Text('uid=${n.uid} ${n.protocol ?? ""} :${n.localPort}'),
+                    subtitle: Text('${n.localAddress}:${n.localPort} -> ${n.remoteAddress}:${n.remotePort} (${n.state ?? ""})'),
                   );
                 },
               ),
@@ -243,4 +245,17 @@ class _TimelineTab extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget _errorRetry(BuildContext context, String message, VoidCallback onRetry) {
+  return Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(message),
+        const SizedBox(height: 8),
+        FilledButton(onPressed: onRetry, child: const Text('Retry')),
+      ],
+    ),
+  );
 }

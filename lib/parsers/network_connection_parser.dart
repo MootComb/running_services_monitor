@@ -1,7 +1,7 @@
 import 'package:running_services_monitor/models/network_connection_info.dart';
 
 class NetworkConnectionParser {
-  static final _tcpLine = RegExp(
+  static final _line = RegExp(
     r'^\s*\d+:\s+([0-9A-Fa-f]{8,32}):([0-9A-Fa-f]{4})\s+([0-9A-Fa-f]{8,32}):([0-9A-Fa-f]{4})\s+([0-9A-Fa-f]{2})\s+[0-9A-Fa-f:]{8,}\s+[0-9A-Fa-f:]{8,}\s+[0-9A-Fa-f]{2}\s+[0-9A-Fa-f]{8}\s+(\d+)\s+(\d+)\s+(\d+)',
   );
 
@@ -9,10 +9,9 @@ class NetworkConnectionParser {
     final result = <NetworkConnectionInfo>[];
     for (final raw in output.split('\n')) {
       if (raw.trim().isEmpty || raw.startsWith('  sl')) continue;
-      final m = _tcpLine.firstMatch(raw);
+      final m = _line.firstMatch(raw);
       if (m == null) continue;
       final uid = int.tryParse(m.group(6) ?? '0') ?? 0;
-      if (uid == 0) continue;
       result.add(NetworkConnectionInfo(
         uid: uid,
         protocol: protocol,

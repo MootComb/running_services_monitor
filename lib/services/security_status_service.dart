@@ -10,12 +10,12 @@ class SecurityStatusService {
   SecurityStatusService(this._shizuku);
 
   Future<SecurityStatus> fetchStatus() async {
-    final patch = await _shizuku.executeCommand('/system/bin/getprop ro.build.version.security_patch', logCommand: false) ?? '';
-    final fingerprint = await _shizuku.executeCommand('/system/bin/getprop ro.build.fingerprint', logCommand: false) ?? '';
-    final sdk = await _shizuku.executeCommand('/system/bin/getprop ro.build.version.sdk', logCommand: false) ?? '';
-    final selinux = await _shizuku.executeCommand('/system/bin/getenforce', logCommand: false) ?? '';
-    final adb = await _shizuku.executeCommand('/system/bin/settings get global adb_enabled 2>/dev/null', logCommand: false) ?? '';
-    final verified = await _shizuku.executeCommand('/system/bin/getprop ro.boot.verifiedbootstate', logCommand: false) ?? '';
+    final patch = await _shizuku.executeCommand('getprop ro.build.version.security_patch', logCommand: false) ?? '';
+    final fingerprint = await _shizuku.executeCommand('getprop ro.build.fingerprint', logCommand: false) ?? '';
+    final sdk = await _shizuku.executeCommand('getprop ro.build.version.sdk', logCommand: false) ?? '';
+    final selinux = await _shizuku.executeCommand('getenforce', logCommand: false) ?? '';
+    final adb = await _shizuku.executeCommand('settings get global adb_enabled 2>/dev/null', logCommand: false) ?? '';
+    final verified = await _shizuku.executeCommand('getprop ro.boot.verifiedbootstate', logCommand: false) ?? '';
     logInfo('security: patch=$patch sdk=$sdk selinux=$selinux adb=$adb verified=$verified');
     return SecurityStatusParser.parse(
       selinuxMode: selinux,

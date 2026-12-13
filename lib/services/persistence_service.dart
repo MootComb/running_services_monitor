@@ -11,15 +11,13 @@ class PersistenceService {
 
   Future<List<PersistenceEntry>> listPersistence() async {
     final result = <PersistenceEntry>[];
-    final boot = await _shizuku.executeCommand('dumpsys package receivers 2>/dev/null | grep -B1 BOOT_COMPLETED', logCommand: false) ?? '';
+    final boot = await _shizuku.executeCommand('dumpsys package receivers 2>/dev/null | grep -A80 BOOT_COMPLETED', logCommand: false) ?? '';
     result.addAll(PersistenceParser.parseBootReceivers(boot));
-    final acc = await _shizuku.executeCommand('/system/bin/settings get secure enabled_accessibility_services', logCommand: false) ?? '';
+    final acc = await _shizuku.executeCommand('settings get secure enabled_accessibility_services', logCommand: false) ?? '';
     result.addAll(PersistenceParser.parseAccessibility(acc));
-    final admin = await _shizuku.executeCommand('dumpsys device_policy | grep -E "admin="', logCommand: false) ?? '';
+    final admin = await _shizuku.executeCommand('dumpsys device_policy | grep admin=', logCommand: false) ?? '';
     result.addAll(PersistenceParser.parseDeviceAdmins(admin));
-    final vpn = await _shizuku.executeCommand('dumpsys connectivity | grep -E "VPN"', logCommand: false) ?? '';
-    result.addAll(PersistenceParser.parseVpn(vpn));
-    final notif = await _shizuku.executeCommand('dumpsys notification --noredact | grep -E "listeners"', logCommand: false) ?? '';
+    final notif = await _shizuku.executeCommand('dumpsys notification 2>/dev/null | grep -A20 "Allowed notification listeners"', logCommand: false) ?? '';
     result.addAll(PersistenceParser.parseNotificationListeners(notif));
     logInfo('persistence: total=${result.length}');
     return result;

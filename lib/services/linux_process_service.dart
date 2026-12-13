@@ -12,26 +12,31 @@ class LinuxProcessService {
   LinuxProcessService(this._shizuku);
 
   Future<List<LinuxProcessInfo>> listProcesses() async {
-    final out = await _shizuku.executeCommand('ps -A -o USER,PID,PPID,S,NAME 2>/dev/null', logCommand: false) ?? '';
+    var out = await _shizuku.executeCommand('ps -A -o USER,PID,PPID,S,NAME 2>/dev/null', logCommand: false) ?? '';
+    if (out.contains('bad pid')) {
+      out = await _shizuku.executeCommand('ps -o USER,PID,PPID,S,NAME 2>/dev/null', logCommand: false) ?? '';
+    }
     final processes = LinuxProcessParser.parsePsOutput(out);
     logInfo('linux_proc: psLen=${out.length} parsed=${processes.length}');
-    if (processes.isEmpty) return [];
     return _enrich(processes);
   }
 
   Future<List<LinuxProcessInfo>> _enrich(List<LinuxProcessInfo> processes) async {
     final result = <LinuxProcessInfo>[];
     for (final p in processes) {
+      if (p.name.startsWith('[')) {
+        result.add(p);
+        continue;
+      }
       final cmd = await _shizuku.executeCommand('cat /proc/${p.pid}/cmdline 2>/dev/null', logCommand: false) ?? '';
       final exe = await _shizuku.executeCommand('readlink /proc/${p.pid}/exe 2>/dev/null', logCommand: false) ?? '';
       final oom = await _shizuku.executeCommand('cat /proc/${p.pid}/oom_score_adj 2>/dev/null', logCommand: false) ?? '';
       final stat = await _shizuku.executeCommand('cat /proc/${p.pid}/stat 2>/dev/null', logCommand: false) ?? '';
-      final startTicks = _extractStartTicks(stat);
       result.add(p.copyWith(
         cmdline: cmd.replaceAll('\x00', ' ').trim().isEmpty ? null : cmd.replaceAll('\x00', ' ').trim(),
         exePath: exe.trim().isEmpty ? null : exe.trim(),
         oomScoreAdj: int.tryParse(oom.trim()),
-        startTimeTicks: startTicks,
+        startTimeTicks: _extractStartTicks(stat),
       ));
     }
     return result;

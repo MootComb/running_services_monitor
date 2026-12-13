@@ -1,13 +1,16 @@
 import 'package:running_services_monitor/models/linux_process_info.dart';
 
 class LinuxProcessParser {
-  static final _psLineRegex = RegExp(r'^\s*(\S+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+(.*))?$');
+  static final _psLine = RegExp(r'^\s*(\S+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+(.*))?$');
 
   static List<LinuxProcessInfo> parsePsOutput(String output) {
     final result = <LinuxProcessInfo>[];
-    for (final line in output.split('\n')) {
-      if (line.trim().isEmpty || line.startsWith('USER')) continue;
-      final m = _psLineRegex.firstMatch(line);
+    for (final raw in output.split('\n')) {
+      final line = raw.trimRight();
+      if (line.trim().isEmpty) continue;
+      if (line.startsWith('USER')) continue;
+      if (line.contains('bad pid')) continue;
+      final m = _psLine.firstMatch(line);
       if (m == null) continue;
       final user = m.group(1) ?? '';
       final pid = int.tryParse(m.group(2) ?? '') ?? 0;
@@ -18,17 +21,13 @@ class LinuxProcessParser {
       result.add(LinuxProcessInfo(
         pid: pid,
         ppid: ppid,
-        uid: _parseUid(user),
+        uid: int.tryParse(user) ?? 0,
         user: user,
         name: name,
         state: state,
       ));
     }
     return result;
-  }
-
-  static int _parseUid(String user) {
-    return int.tryParse(user) ?? 0;
   }
 
   static Map<int, List<LinuxProcessInfo>> buildTree(List<LinuxProcessInfo> processes) {

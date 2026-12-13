@@ -1,30 +1,43 @@
 import 'package:running_services_monitor/models/persistence_entry.dart';
 
 class PersistenceParser {
-  static final _pkgLine = RegExp(r'^Package \[([\w.]+)\]');
-  static final _recvLine = RegExp(r'^\s*([\w.]+)/([\w.$]+)');
-  static final _sigLine = RegExp(r'signatures=\[([0-9a-fA-F]+)\]');
+  static final _actionLine = RegExp(r'^\s{4,8}([a-zA-Z0-9_.]+\.(?:BOOT_COMPLETED|LOCKED_BOOT_COMPLETED|PRE_BOOT_COMPLETED)):\s*$');
+  static final _actionLineIndented = RegExp(r'^\s{0,8}([a-zA-Z0-9_.]+\.(?:BOOT_COMPLETED|LOCKED_BOOT_COMPLETED|PRE_BOOT_COMPLETED)):\s*$');
+  static final _receiverLine = RegExp(r'^\s+[0-9a-f]+\s+([\w.]+)/([\w.$]+)');
+  static final _componentInfo = RegExp(r'ComponentInfo\{([\w.]+)/([\w.$]+)\}');
 
   static List<PersistenceEntry> parseBootReceivers(String output) {
     final result = <PersistenceEntry>[];
-    String? pkg;
+    var inBoot = false;
     for (final raw in output.split('\n')) {
       final line = raw.trimRight();
-      final pkgM = _pkgLine.firstMatch(line);
-      if (pkgM != null) {
-        pkg = pkgM.group(1);
+      final actionM = _actionLineIndented.firstMatch(line);
+      if (actionM != null) {
+        final action = actionM.group(1) ?? '';
+        inBoot = action.endsWith('.BOOT_COMPLETED') || action.endsWith('.LOCKED_BOOT_COMPLETED') || action.endsWith('.PRE_BOOT_COMPLETED');
         continue;
       }
-      if (pkg == null) continue;
-      final m = _recvLine.firstMatch(line);
-      if (m != null) {
-        result.add(PersistenceEntry(packageName: pkg, type: PersistenceType.bootReceiver, component: m.group(2)));
+      if (!inBoot) continue;
+      if (line.trim().isEmpty || !line.startsWith(' ')) {
+        inBoot = false;
+        continue;
       }
+      final m = _receiverLine.firstMatch(line);
+      if (m != null) {
+        result.add(PersistenceEntry(
+          packageName: m.group(1) ?? '',
+          type: PersistenceType.bootReceiver,
+          component: m.group(2),
+        ));
+        continue;
+      }
+      if (line.startsWith('      ')) inBoot = false;
     }
     return result;
   }
 
   static List<PersistenceEntry> parseAccessibility(String output) {
+    if (output.trim() == 'null' || output.trim().isEmpty) return [];
     return output
         .split(':')
         .where((s) => s.trim().isNotEmpty)
@@ -34,10 +47,9 @@ class PersistenceParser {
   }
 
   static List<PersistenceEntry> parseDeviceAdmins(String output) {
-    final re = RegExp(r'([\w.]+)/([\w.$]+)');
-    final seen = <String>{};
     final result = <PersistenceEntry>[];
-    for (final m in re.allMatches(output)) {
+    final seen = <String>{};
+    for (final m in _componentInfo.allMatches(output)) {
       final pkg = m.group(1) ?? '';
       if (seen.add(pkg)) {
         result.add(PersistenceEntry(packageName: pkg, type: PersistenceType.deviceAdmin, component: m.group(2)));
@@ -47,26 +59,30 @@ class PersistenceParser {
   }
 
   static List<PersistenceEntry> parseVpn(String output) {
-    final re = RegExp(r'VPN.*?package=?([\w.]+)');
-    final seen = <String>{};
-    final result = <PersistenceEntry>[];
-    for (final m in re.allMatches(output)) {
-      final pkg = m.group(1) ?? '';
-      if (seen.add(pkg)) {
-        result.add(PersistenceEntry(packageName: pkg, type: PersistenceType.vpn));
-      }
-    }
-    return result;
+    return [];
   }
 
   static List<PersistenceEntry> parseNotificationListeners(String output) {
-    final re = RegExp(r'([\w.]+)/([\w.$]+)');
-    final seen = <String>{};
     final result = <PersistenceEntry>[];
-    for (final m in re.allMatches(output)) {
-      final pkg = m.group(1) ?? '';
-      if (seen.add(pkg)) {
-        result.add(PersistenceEntry(packageName: pkg, type: PersistenceType.notificationListener, component: m.group(2)));
+    final seen = <String>{};
+    var inAllowed = false;
+    for (final raw in output.split('\n')) {
+      final line = raw.trimRight();
+      if (line.contains('Allowed notification listeners:')) {
+        inAllowed = true;
+        continue;
+      }
+      if (line.contains('All notification listeners') || line.contains('Live notification listeners')) {
+        inAllowed = false;
+        continue;
+      }
+      if (!inAllowed) continue;
+      for (final m in _componentInfo.allMatches(line)) {
+        final pkg = m.group(1) ?? '';
+        if (pkg.contains('systemui') || pkg.contains('ext.services')) continue;
+        if (seen.add(pkg)) {
+          result.add(PersistenceEntry(packageName: pkg, type: PersistenceType.notificationListener, component: m.group(2)));
+        }
       }
     }
     return result;
@@ -82,7 +98,7 @@ class PersistenceParser {
 
   static List<PersistenceEntry> parseSignatures(String output) {
     final result = <PersistenceEntry>[];
-    final sigM = _sigLine.firstMatch(output);
+    final sigM = RegExp(r'signatures=\[([0-9a-fA-F]+)\]').firstMatch(output);
     final pkgM = RegExp(r'Package \[([\w.]+)\]').firstMatch(output);
     if (sigM != null && pkgM != null) {
       result.add(PersistenceEntry(
