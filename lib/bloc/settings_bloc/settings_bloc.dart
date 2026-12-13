@@ -20,6 +20,12 @@ class SettingsBloc extends HydratedBloc<SettingsEvent, SettingsState> {
     on<_SetShowSection>(_onSetShowSection);
     on<_SetPeriodicAutokillEnabled>(_onSetPeriodicAutokillEnabled);
     on<_SetPeriodicAutokillInterval>(_onSetPeriodicAutokillInterval);
+    on<_SetShowSnackBars>(_onSetShowSnackBars);
+    on<_SetShowDeviceMemory>(_onSetShowDeviceMemory);
+    on<_SetAlwaysShowFiltered>(_onSetAlwaysShowFiltered);
+    on<_SetAutokillMode>(_onSetAutokillMode);
+    on<_SetToolbarActions>(_onSetToolbarActions);
+    on<_SetToolbarHidden>(_onSetToolbarHidden);
   }
 
   Future<void> _onSetAutoRefreshEnabled(_SetAutoRefreshEnabled event, Emitter<SettingsState> emit) async {
@@ -61,6 +67,31 @@ class SettingsBloc extends HydratedBloc<SettingsEvent, SettingsState> {
   Future<void> _onSetPeriodicAutokillInterval(_SetPeriodicAutokillInterval event, Emitter<SettingsState> emit) async {
     emit(state.copyWith(settings: state.settings.copyWith(periodicAutokillIntervalMinutes: event.minutes)));
     await AutokillChannel.configurePeriodic(state.settings.periodicAutokillEnabled, event.minutes);
+  }
+
+
+  Future<void> _onSetShowSnackBars(_SetShowSnackBars event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(showSnackBars: event.value)));
+  }
+
+  Future<void> _onSetShowDeviceMemory(_SetShowDeviceMemory event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(showDeviceMemory: event.value)));
+  }
+
+  Future<void> _onSetAlwaysShowFiltered(_SetAlwaysShowFiltered event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(alwaysShowFiltered: event.value)));
+  }
+
+  Future<void> _onSetAutokillMode(_SetAutokillMode event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(autokillMode: event.mode)));
+  }
+
+  Future<void> _onSetToolbarActions(_SetToolbarActions event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(toolbarActions: event.actions)));
+  }
+
+  Future<void> _onSetToolbarHidden(_SetToolbarHidden event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(toolbarHidden: event.hidden)));
   }
 
   @override
