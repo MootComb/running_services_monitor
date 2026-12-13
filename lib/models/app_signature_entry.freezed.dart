@@ -1,7 +1,6 @@
 // coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint
-// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'app_signature_entry.dart';
 
@@ -14,7 +13,6 @@ mixin _$AppSignatureEntry {
   String get signature => throw _privateConstructorUsedError;
   DateTime get firstSeen => throw _privateConstructorUsedError;
   DateTime? get lastChanged => throw _privateConstructorUsedError;
-  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$AppSignatureEntryImplCopyWith<_$AppSignatureEntryImpl> get copyWith => throw _privateConstructorUsedError;
 }
 
@@ -73,28 +71,23 @@ class _$AppSignatureEntryImpl implements _AppSignatureEntry {
   @override
   final DateTime? lastChanged;
   @override
-  String toString() {
-    return 'AppSignatureEntry(packageName: $packageName, signature: $signature, firstSeen: $firstSeen, lastChanged: $lastChanged)';
-  }
+  String toString() => 'AppSignatureEntry(packageName: $packageName, signature: $signature, firstSeen: $firstSeen, lastChanged: $lastChanged)';
   @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$AppSignatureEntryImpl &&
-            (identical(other.packageName, packageName) || other.packageName == packageName) &&
-            (identical(other.signature, signature) || other.signature == signature) &&
-            (identical(other.firstSeen, firstSeen) || other.firstSeen == firstSeen) &&
-            (identical(other.lastChanged, lastChanged) || other.lastChanged == lastChanged));
-  }
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other.runtimeType == runtimeType &&
+          other is _$AppSignatureEntryImpl &&
+          (identical(other.packageName, packageName) || other.packageName == packageName) &&
+          (identical(other.signature, signature) || other.signature == signature) &&
+          (identical(other.firstSeen, firstSeen) || other.firstSeen == firstSeen) &&
+          (identical(other.lastChanged, lastChanged) || other.lastChanged == lastChanged));
   @override
   int get hashCode => Object.hash(runtimeType, packageName, signature, firstSeen, lastChanged);
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   _$$AppSignatureEntryImplCopyWith<_$AppSignatureEntryImpl> get copyWith => __$$AppSignatureEntryImplCopyWithImpl<_$AppSignatureEntryImpl>(this, _$identity);
   @override
-  Map<String, dynamic> toJson() {
-    return _$$AppSignatureEntryImplToJson(this);
-  }
+  Map<String, dynamic> toJson() => _$$AppSignatureEntryImplToJson(this);
 }
 
 abstract class _AppSignatureEntry implements AppSignatureEntry {
