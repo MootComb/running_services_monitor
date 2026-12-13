@@ -131,6 +131,47 @@ class SettingsScreen extends StatelessWidget {
           const ToolbarSettingsSection(),
           AppStyles.spacingH24,
           const PeriodicAutokillSection(),
+
+          _section(context, 'Notifications'),
+          BlocSelector<SettingsBloc, SettingsState, bool>(
+            bloc: getIt<SettingsBloc>(),
+            selector: (s) => s.settings.showSnackBars,
+            builder: (context, enabled) => SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Show snackbar notifications'),
+              value: enabled,
+              onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSnackBars(v)),
+            ),
+          ),
+
+          _section(context, 'Device memory'),
+          BlocSelector<SettingsBloc, SettingsState, bool>(
+            bloc: getIt<SettingsBloc>(),
+            selector: (s) => s.settings.showDeviceMemory,
+            builder: (context, enabled) => SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Show device memory section'),
+              value: enabled,
+              onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowDeviceMemory(v)),
+            ),
+          ),
+
+          _section(context, 'Autokill mode'),
+          BlocSelector<SettingsBloc, SettingsState, AutokillMode>(
+            bloc: getIt<SettingsBloc>(),
+            selector: (s) => s.settings.autokillMode,
+            builder: (context, mode) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: SegmentedButton<AutokillMode>(
+                segments: const [
+                  ButtonSegment(value: AutokillMode.blacklist, label: Text('Blacklist')),
+                  ButtonSegment(value: AutokillMode.whitelist, label: Text('Not whitelist')),
+                ],
+                selected: {mode},
+                onSelectionChanged: (s) => getIt<SettingsBloc>().add(SettingsEvent.setAutokillMode(s.first)),
+              ),
+            ),
+          ),
           _section(context, context.loc.about),
           BlocBuilder<AboutBloc, AboutState>(
             bloc: getIt<AboutBloc>()..add(const AboutEvent.started()),
