@@ -34,7 +34,9 @@ class AppControlActions extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   _action(context, Icons.pause_circle_outline, context.loc.freezeApp, () => _run(context, AppControlEvent.freeze(packageName))),
+                  _action(context, Icons.play_circle_outline, context.loc.unfreezeApp, () => _run(context, AppControlEvent.unfreeze(packageName))),
                   _action(context, Icons.block, context.loc.disableApp, () => _run(context, AppControlEvent.disable(packageName))),
+                  _action(context, Icons.check_circle_outline, context.loc.enableApp, () => _run(context, AppControlEvent.enable(packageName))),
                   _action(context, Icons.delete_forever, context.loc.uninstallApp, () => _run(context, AppControlEvent.uninstall(packageName))),
                 ],
               ),
@@ -67,7 +69,9 @@ class AppControlActions extends StatelessWidget {
   String _labelOf(BuildContext context, AppControlEvent e) {
     return e.maybeWhen(
       freeze: (_) => context.loc.freezeApp,
+      unfreeze: (_) => context.loc.unfreezeApp,
       disable: (_) => context.loc.disableApp,
+      enable: (_) => context.loc.enableApp,
       uninstall: (_, __) => context.loc.uninstallApp,
       orElse: () => '',
     );

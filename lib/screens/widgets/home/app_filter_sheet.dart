@@ -79,18 +79,39 @@ class AppFilterSheet extends StatelessWidget {
                             final mode = entries[app.packageName]?.mode ?? AppFilterMode.none;
                             return ListTile(
                               leading: AppIcon(appInfo: app, size: 36),
-                              title: AppNameText(packageName: app.packageName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppStyles.titleStyle),
-                              subtitle: Text(app.packageName, style: AppStyles.captionStyle),
-                              trailing: SegmentedButton<AppFilterMode>(
-                                segments: [
-                                  ButtonSegment(value: AppFilterMode.none, label: Text(context.loc.none), icon: const Icon(Icons.block, size: 16)),
-                                  ButtonSegment(value: AppFilterMode.whitelist, label: Text(context.loc.whitelist), icon: const Icon(Icons.check, size: 16)),
-                                  ButtonSegment(value: AppFilterMode.blacklist, label: Text(context.loc.blacklist), icon: const Icon(Icons.close, size: 16)),
+                              title: AppNameText(
+                                packageName: app.packageName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppStyles.titleStyle,
+                              ),
+                              subtitle: Text(
+                                app.packageName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppStyles.captionStyle,
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  PopupMenuButton<AppFilterMode>(
+                                    tooltip: context.loc.whitelistBlacklist,
+                                    initialValue: mode,
+                                    onSelected: (m) => getIt<AppFilterBloc>().add(AppFilterEvent.setMode(app.packageName, m)),
+                                    itemBuilder: (context) => [
+                                      PopupMenuItem(value: AppFilterMode.none, child: Text(context.loc.none)),
+                                      PopupMenuItem(value: AppFilterMode.whitelist, child: Text(context.loc.whitelist)),
+                                      PopupMenuItem(value: AppFilterMode.blacklist, child: Text(context.loc.blacklist)),
+                                    ],
+                                    child: Icon(
+                                      switch (mode) {
+                                        AppFilterMode.none => Icons.remove_circle_outline,
+                                        AppFilterMode.whitelist => Icons.check_circle,
+                                        AppFilterMode.blacklist => Icons.block,
+                                      },
+                                    ),
+                                  ),
                                 ],
-                                selected: {mode},
-                                onSelectionChanged: (s) {
-                                  getIt<AppFilterBloc>().add(AppFilterEvent.setMode(app.packageName, s.first));
-                                },
                               ),
                             );
                           },

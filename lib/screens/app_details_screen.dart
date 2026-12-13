@@ -128,6 +128,17 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
                           ]),
                         ),
                       ),
+                      BlocSelector<SettingsBloc, SettingsState, AppControlMode>(
+                        bloc: getIt<SettingsBloc>(),
+                        selector: (s) => s.settings.appControlMode,
+                        builder: (context, mode) {
+                          if (mode != AppControlMode.top) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                          return SliverPadding(
+                            padding: AppStyles.listPadding,
+                            sliver: SliverToBoxAdapter(child: AppControlActions(packageName: currentAppInfo.packageName)),
+                          );
+                        },
+                      ),
                       SliverToBoxAdapter(
                         child: Builder(
                           builder: (context) {
@@ -156,17 +167,6 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
                             );
                           },
                         ),
-                      ),
-                      BlocSelector<SettingsBloc, SettingsState, AppControlMode>(
-                        bloc: getIt<SettingsBloc>(),
-                        selector: (s) => s.settings.appControlMode,
-                        builder: (context, mode) {
-                          if (mode != AppControlMode.top) return const SliverToBoxAdapter(child: SizedBox.shrink());
-                          return SliverPadding(
-                            padding: AppStyles.listPadding,
-                            sliver: SliverToBoxAdapter(child: AppControlActions(packageName: currentAppInfo.packageName)),
-                          );
-                        },
                       ),
                       if (selectedFilter == AppDetailsFilter.services) ...[
                         if (currentAppInfo.services.isEmpty)
