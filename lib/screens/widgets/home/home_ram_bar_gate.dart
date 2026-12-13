@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/models/system_ram_info.dart';
-import 'package:running_services_monitor/screens/widgets/ram/ram_bar.dart';
+import '../ram/ram_bar.dart';
 
 class HomeRamBarGate extends StatelessWidget {
   final SystemRamInfo ramInfo;
