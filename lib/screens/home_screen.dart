@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import 'package:running_services_monitor/core/app_styles.dart';
-import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
-import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/bloc/home_bloc/home_bloc.dart';
 import 'package:running_services_monitor/bloc/home_ui_bloc/home_ui_bloc.dart';
 import 'package:running_services_monitor/bloc/working_mode_bloc/working_mode_bloc.dart';
@@ -12,29 +7,28 @@ import 'package:running_services_monitor/l10n/gen/l10n_keys.dart';
 import 'package:running_services_monitor/bloc/app_info_bloc/app_info_bloc.dart';
 import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.dart';
+import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
+import 'package:running_services_monitor/core/extensions.dart';
 import 'widgets/settings/shizuku_permission_dialog.dart';
 import 'widgets/home/home_body.dart';
-import 'package:running_services_monitor/utils/snackbar_helper.dart';
 import 'widgets/home/search_field.dart';
-import 'widgets/common/loading_indicator.dart';
 import 'widgets/home/app_count_tab.dart';
-import 'widgets/home/app_filter_sheet.dart';
-import 'widgets/home/autokill_button.dart';
+import 'widgets/home/home_app_bar_actions.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<HomeScreen> createState() => HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
+class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final HomeBloc homeBloc;
   late final HomeUiBloc homeUiBloc;
 
-  TabController? _tabController;
-  final TextEditingController _searchController = TextEditingController();
-  bool _showCoreApps = false;
+  TabController? tabController;
+  final TextEditingController searchController = TextEditingController();
+  bool showCoreApps = false;
 
   @override
   void initState() {
@@ -42,32 +36,32 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     homeBloc = getIt<HomeBloc>();
     homeUiBloc = getIt<HomeUiBloc>();
 
-    _showCoreApps = homeBloc.state.value.showCoreApps;
-    _initTabController();
+    showCoreApps = homeBloc.state.value.showCoreApps;
+    initTabController();
 
-    _searchController.addListener(() {
-      homeBloc.add(HomeEvent.updateSearchQuery(_searchController.text.toLowerCase()));
+    searchController.addListener(() {
+      homeBloc.add(HomeEvent.updateSearchQuery(searchController.text.toLowerCase()));
     });
   }
 
-  void _initTabController() {
-    _tabController?.dispose();
-    _tabController = TabController(length: _showCoreApps ? 5 : 4, vsync: this);
-    _tabController!.addListener(() {
-      if (!_tabController!.indexIsChanging) {
-        homeUiBloc.add(HomeUiEvent.tabChanged(_tabController!.index));
+  void initTabController() {
+    tabController?.dispose();
+    tabController = TabController(length: showCoreApps ? 5 : 4, vsync: this);
+    tabController!.addListener(() {
+      if (!tabController!.indexIsChanging) {
+        homeUiBloc.add(HomeUiEvent.tabChanged(tabController!.index));
       }
     });
   }
 
   @override
   void dispose() {
-    _tabController?.dispose();
-    _searchController.dispose();
+    tabController?.dispose();
+    searchController.dispose();
     super.dispose();
   }
 
-  void _showShizukaSetupDialog() {
+  void showShizukuSetupDialog() {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -81,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
   }
 
-  void _showPermissionDialog() {
+  void showPermissionDialog() {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -104,86 +98,21 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       ],
       child: Scaffold(
         appBar: AppBar(
-          title: BlocSelector<HomeBloc, HomeState, bool>(
+          bottom: BlocSelector<HomeBloc, HomeState, bool>(
+            bloc: homeBloc,
             selector: (state) => state.value.isSearching,
             builder: (context, isSearching) {
-              return isSearching
-                  ? SearchField(controller: _searchController)
-                  : Text(context.loc.appTitle, style: AppStyles.headlineStyle);
+              return PreferredSize(
+                preferredSize: const Size.fromHeight(56),
+                child: isSearching ? SearchField(controller: searchController) : HomeTabBar(tabController: tabController, showCoreApps: showCoreApps),
+              );
             },
           ),
-          bottom: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [
-              AppCountTab(label: context.loc.all, filter: (app, cached) => true),
-              AppCountTab(
-                label: context.loc.user,
-                filter: (app, cached) {
-                  if (cached != null) return !cached.isSystemApp;
-                  return app.isSystemApp == false;
-                },
-              ),
-              AppCountTab(
-                label: context.loc.system,
-                filter: (app, cached) {
-                  if (cached != null) return cached.isSystemApp;
-                  return app.isSystemApp == true;
-                },
-              ),
-              if (_showCoreApps) AppCountTab(label: context.loc.core, filter: (app, cached) => app.isCoreApp),
-              Tab(child: Text(context.loc.stats, style: AppStyles.bodyStyle)),
-            ],
-          ),
           actions: [
-            BlocSelector<HomeBloc, HomeState, ({bool shizukuReady, bool isSearching})>(
-              selector: (state) => (shizukuReady: state.value.shizukuReady, isSearching: state.value.isSearching),
-              builder: (context, data) {
-                if (!data.shizukuReady) return const SizedBox.shrink();
-                return IconButton(
-                  icon: Icon(data.isSearching ? Icons.close : Icons.search),
-                  onPressed: () {
-                    if (!data.isSearching) {
-                      homeBloc.add(const HomeEvent.toggleSearch());
-                    } else {
-                      _searchController.clear();
-                      homeBloc.add(const HomeEvent.toggleSearch());
-                    }
-                  },
-                  tooltip: data.isSearching ? context.loc.closeSearch : context.loc.search,
-                );
-              },
-            ),
-            BlocSelector<HomeBloc, HomeState, ({bool shizukuReady, bool isLoading, bool hasApps})>(
-              selector: (state) {
-                final isLoading = state.mapOrNull(loading: (_) => true) ?? false;
-                return (shizukuReady: state.value.shizukuReady, isLoading: isLoading, hasApps: state.value.allApps.isNotEmpty);
-              },
-              builder: (context, data) {
-                if (!data.shizukuReady) return const SizedBox.shrink();
-                return IconButton(
-                  icon: data.isLoading ? SizedBox(width: 30, height: 30, child: const LoadingIndicator()) : AppStyles.refreshIcon,
-                  onPressed: data.isLoading ? null : () => homeBloc.add(const HomeEvent.loadData()),
-                  tooltip: context.loc.refresh,
-                );
-              },
-            ),
-            const AutokillButton(),
-            IconButton(
-              tooltip: context.loc.whitelistBlacklist,
-              icon: const Icon(Icons.tune),
-              onPressed: () => AppFilterSheet.show(context, getIt<HomeBloc>().state.value.allApps),
-            ),
-            IconButton(
-              tooltip: context.loc.monitor,
-              icon: const Icon(Icons.monitor_heart_outlined),
-              onPressed: () => context.push('/monitor'),
-            ),
-            IconButton(
-              tooltip: context.loc.settings,
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => context.push('/settings'),
+            HomeAppBarActions(
+              searchController: searchController,
+              onToggleSearch: () => homeBloc.add(const HomeEvent.toggleSearch()),
+              onClearAndCloseSearch: () => homeBloc.add(const HomeEvent.toggleSearch()),
             ),
           ],
         ),
@@ -207,8 +136,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               listenWhen: (previous, current) => previous.value.showCoreApps != current.value.showCoreApps,
               listener: (context, state) {
                 setState(() {
-                  _showCoreApps = state.value.showCoreApps;
-                  _initTabController();
+                  showCoreApps = state.value.showCoreApps;
+                  initTabController();
                 });
               },
             ),
@@ -217,14 +146,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 state.maybeWhen(
                   failure: (value, message) {
                     if (message == L10nKeys.shizukuNotRunning) {
-                      _showShizukaSetupDialog();
+                      showShizukuSetupDialog();
                     } else if (message == L10nKeys.permissionDeniedShizuku || message == L10nKeys.failedToInitialize) {
-                      _showPermissionDialog();
-                    }
-                  },
-                  success: (value, toast) {
-                    if (toast != null) {
-                      SnackBarHelper.showInfo(context, context.loc.resolve(toast));
+                      showPermissionDialog();
                     }
                   },
                   orElse: () {},
@@ -249,10 +173,45 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               homeUiBloc.add(HomeUiEvent.scrollDirectionChanged(direction));
               return false;
             },
-            child: HomeBody(tabController: _tabController!),
+            child: HomeBody(tabController: tabController!),
           ),
         ),
       ),
+    );
+  }
+}
+
+class HomeTabBar extends StatelessWidget {
+  final TabController? tabController;
+  final bool showCoreApps;
+
+  const HomeTabBar({super.key, required this.tabController, required this.showCoreApps});
+
+  @override
+  Widget build(BuildContext context) {
+    return TabBar(
+      controller: tabController,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      tabs: [
+        AppCountTab(label: context.loc.all, filter: (app, cached) => true),
+        AppCountTab(
+          label: context.loc.user,
+          filter: (app, cached) {
+            if (cached != null) return !cached.isSystemApp;
+            return app.isSystemApp == false;
+          },
+        ),
+        AppCountTab(
+          label: context.loc.system,
+          filter: (app, cached) {
+            if (cached != null) return cached.isSystemApp;
+            return app.isSystemApp == true;
+          },
+        ),
+        if (showCoreApps) AppCountTab(label: context.loc.core, filter: (app, cached) => app.isCoreApp),
+        Tab(child: Text(context.loc.stats)),
+      ],
     );
   }
 }
