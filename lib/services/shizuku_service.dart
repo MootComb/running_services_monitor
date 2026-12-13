@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:injectable/injectable.dart';
+import 'package:running_services_monitor/core/utils/log_helper.dart';
 import 'package:running_services_monitor/models/working_mode.dart';
 import 'package:running_services_monitor/services/command_log_service.dart';
 import 'package:running_services_monitor/services/shizuku_api.g.dart' as gen;
@@ -80,9 +81,11 @@ class ShizukuService {
       throw Exception('Not initialized or no permission');
     }
 
+    logInfo('exec: $command');
     final result = await api.runCommand(gen.CommandRequest(command: command, mode: 'root'));
 
     if (result.error != null) {
+      logInfo('exec error: $command -> ${result.error}');
       if (logCommand) commandLogService.addEntry(command, 'Error: ${result.error}', isSuccess: false);
       throw Exception(result.error);
     }
@@ -90,6 +93,8 @@ class ShizukuService {
     final exitCode = result.exitCode ?? 0;
     final output = result.output ?? '';
     final isSuccess = exitCode == 0;
+
+    logInfo('exec done: exit=$exitCode len=${output.length} cmd=$command');
 
     if (logCommand) commandLogService.addEntry(command, output, isSuccess: isSuccess);
 
@@ -109,7 +114,7 @@ class ShizukuService {
     final outputBuffer = StringBuffer();
 
     api
-        .setStreamCommand(command, currentMode?.name)
+        .setStreamCommand(command, 'root')
         .then((_) {
           gen.streamOutput().listen(
             (line) {

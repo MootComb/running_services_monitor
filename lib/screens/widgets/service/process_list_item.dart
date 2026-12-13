@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:running_services_monitor/bloc/working_mode_bloc/working_mode_bloc.dart';
+import 'package:running_services_monitor/bloc/stop_service_bloc/stop_service_bloc.dart';
+import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/models/service_info.dart';
 import 'package:running_services_monitor/models/working_mode.dart';
 import 'package:running_services_monitor/utils/format_utils.dart';
 import 'package:running_services_monitor/core/extensions.dart';
-import 'package:running_services_monitor/bloc/stop_service_bloc/stop_service_bloc.dart';
 import 'package:running_services_monitor/utils/snackbar_helper.dart';
 
 class ProcessListItem extends StatelessWidget {
@@ -34,7 +35,7 @@ class ProcessListItem extends StatelessWidget {
           builder: (context, isShow) {
             if (!isShow) return const SizedBox.shrink();
             return FilledButton.icon(
-              onPressed: () => _confirmStopProcess(context),
+              onPressed: () => _stopProcess(context),
               label: Text(loc.stop, style: AppStyles.subtitleStyle),
               style: FilledButton.styleFrom(
                 padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -152,38 +153,40 @@ class ProcessListItem extends StatelessWidget {
     );
   }
 
-  void _confirmStopProcess(BuildContext context) {
+  Future<void> _stopProcess(BuildContext context) async {
     final loc = context.loc;
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(loc.stopServiceConfirm, style: AppStyles.headlineStyle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(process.processName, style: AppStyles.titleStyle),
-            AppStyles.spacingH8,
-            Text(loc.stopServiceWarning, style: AppStyles.bodyStyle),
+    final showConf = getIt<SettingsBloc>().state.settings.showConfirmations;
+    if (showConf) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(loc.stopServiceConfirm, style: AppStyles.headlineStyle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(process.processName, style: AppStyles.titleStyle),
+              AppStyles.spacingH8,
+              Text(loc.stopServiceWarning, style: AppStyles.bodyStyle),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(loc.cancel, style: AppStyles.bodyStyle),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              child: Text(loc.stop, style: AppStyles.bodyStyle),
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(loc.cancel, style: AppStyles.bodyStyle),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              if (process.pid != null) {
-                context.read<StopServiceBloc>().add(StopServiceEvent.stopByPid(packageName: packageName, pid: process.pid!));
-              }
-            },
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: Text(loc.stop, style: AppStyles.bodyStyle),
-          ),
-        ],
-      ),
-    );
+      );
+      if (confirmed != true || !context.mounted) return;
+    }
+    if (process.pid != null && context.mounted) {
+      context.read<StopServiceBloc>().add(StopServiceEvent.stopByPid(packageName: packageName, pid: process.pid!));
+    }
   }
 }
