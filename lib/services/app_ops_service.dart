@@ -6,30 +6,43 @@ class AppOpsService {
   final ShizukuService shizuku;
   AppOpsService(this.shizuku);
 
-  Future<Map<String, String>> list(String packageName) async {
-    String out = '';
-    for (final cmd in ['appops get $packageName', 'su -c "appops get $packageName"']) {
-      try {
-        final res = await shizuku
-            .executeCommand(cmd, logCommand: false)
-            .timeout(const Duration(seconds: 8), onTimeout: () => null);
-        if (res != null && res.trim().isNotEmpty) {
-          out = res;
-          break;
-        }
-      } catch (_) {}
-    }
-    if (out.isEmpty) return const {};
-    return _parse(out);
-  }
+  static const knownOps = [
+    'SYSTEM_ALERT_WINDOW',
+    'MANAGE_EXTERNAL_STORAGE',
+    'REQUEST_INSTALL_PACKAGES',
+    'PACKAGE_USAGE_STATS',
+    'SCHEDULE_EXACT_ALARM',
+    'USE_EXACT_ALARM',
+    'ACCESS_NOTIFICATION_POLICY',
+    'WRITE_SETTINGS',
+    'PICTURE_IN_PICTURE',
+    'RUN_IN_BACKGROUND',
+    'RUN_ANY_IN_BACKGROUND',
+    'QUERY_ALL_PACKAGES',
+  ];
 
-  Map<String, String> _parse(String out) {
+  Future<Map<String, String>> list(String packageName) async {
     final result = <String, String>{};
-    final re = RegExp(r'^([A-Z][A-Z0-9_]+):\s*(allow|ignore|deny|default|foreground|ask|errored)$');
-    for (final line in out.split('\n')) {
-      final m = re.firstMatch(line.trim());
+    for (final op in knownOps) {
+      String out = '';
+      for (final cmd in ['appops get $packageName $op', 'su -c "appops get $packageName $op"']) {
+        try {
+          final res = await shizuku
+              .executeCommand(cmd, logCommand: false)
+              .timeout(const Duration(seconds: 4), onTimeout: () => null);
+          if (res != null && res.trim().isNotEmpty && !res.contains('No operations')) {
+            out = res;
+            break;
+          }
+        } catch (_) {}
+      }
+      if (out.isEmpty) continue;
+      final m = RegExp(r'^[A-Z][A-Z0-9_]+:\s*(allow|ignore|deny|default|foreground|ask|errored)').firstMatch(out.trim());
       if (m == null) continue;
-      result[m.group(1)!] = m.group(2)!;
+      var mode = m.group(1)!;
+      if (mode == 'foreground') mode = 'allow';
+      if (mode == 'ask') mode = 'default';
+      result[op] = mode;
     }
     return result;
   }

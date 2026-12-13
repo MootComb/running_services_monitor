@@ -11,6 +11,7 @@ import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
+import 'package:running_services_monitor/utils/snackbar_helper.dart';
 import 'package:running_services_monitor/utils/loc_resolver.dart';
 import 'widgets/settings/shizuku_permission_dialog.dart';
 import 'widgets/home/home_body.dart';
@@ -129,6 +130,15 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                   home.add(const HomeEvent.toggleAutoUpdate());
                 } else if (s.settings.autoRefreshEnabled && home.state.value.isAutoUpdateEnabled) {
                   home.add(HomeEvent.setAutoUpdateInterval(s.settings.autoRefreshInterval));
+                }
+              },
+            ),
+            BlocListener<HomeBloc, HomeState>(
+              listenWhen: (previous, current) => current.maybeWhen(success: (_, toast) => toast != null, orElse: () => false),
+              listener: (context, state) {
+                final toast = state.maybeWhen(success: (_, t) => t, orElse: () => null);
+                if (toast != null && context.mounted) {
+                  SnackBarHelper.showSuccess(context, context.loc.resolve(toast));
                 }
               },
             ),
