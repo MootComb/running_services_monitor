@@ -7,11 +7,7 @@ object ShellExecutor {
     fun InputStream.readAsString(): String = bufferedReader().use { it.readText() }
 
     fun executeShellCommand(command: String): ShellResult {
-        val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", command))
-        val output = process.inputStream.readAsString()
-        val errorOutput = process.errorStream.readAsString()
-        val exitCode = process.waitFor()
-        return ShellResult(exitCode, output + errorOutput)
+        return PersistentShShell.execute(command)
     }
 
     fun executeRootCommand(command: String): ShellResult {

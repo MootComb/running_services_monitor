@@ -13,7 +13,7 @@ fun InputStream.pipeTo(output: OutputStream) {
 class ShellService : IShellService.Stub() {
 
     override fun executeCommand(command: String): ShellResult {
-        return ShellExecutor.executeShellCommand(command)
+        return PersistentShShell.execute(command)
     }
 
     override fun executeCommandWithFd(command: String): ParcelFileDescriptor {
@@ -24,18 +24,8 @@ class ShellService : IShellService.Stub() {
         Thread {
                     try {
                         ParcelFileDescriptor.AutoCloseOutputStream(writeFd).use { output ->
-                            val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", command))
-                            val stderrThread = Thread {
-                                try {
-                                    process.errorStream.copyTo(output)
-                                } catch (_: Exception) {}
-                            }
-                            stderrThread.start()
-                            try {
-                                process.inputStream.copyTo(output)
-                            } catch (_: Exception) {}
-                            process.waitFor()
-                            stderrThread.join(5000)
+                            val result = PersistentShShell.execute(command, timeoutMs = 60000)
+                            output.write(result.output.toByteArray())
                         }
                     } catch (e: Exception) {
                         e.printStackTrace()
@@ -47,6 +37,7 @@ class ShellService : IShellService.Stub() {
     }
 
     override fun destroy() {
+        PersistentShShell.destroy()
         exitProcess(0)
     }
 }
