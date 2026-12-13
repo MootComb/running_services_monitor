@@ -8,17 +8,24 @@ class AppPermissionsService {
 
   Future<List<AppPermission>> list(String packageName) async {
     String out = '';
-    try {
-      out = await shizuku
-          .executeCommand('dumpsys package $packageName', logCommand: false)
-          .timeout(const Duration(seconds: 6), onTimeout: () => '') ?? '';
-    } catch (_) {
-      out = '';
+    for (final cmd in ['dumpsys package $packageName', 'su -c "dumpsys package $packageName"']) {
+      try {
+        final res = await shizuku
+            .executeCommand(cmd, logCommand: false)
+            .timeout(const Duration(seconds: 8), onTimeout: () => null);
+        if (res != null && res.contains('granted=')) {
+          out = res;
+          break;
+        }
+      } catch (_) {}
     }
+    if (out.isEmpty) return const [];
     final result = <AppPermission>[];
-    final requested = RegExp(r'^\s*(android\.permission\.[A-Z0-9_]+):\s*granted=(true|false)').allMatches(out);
+    final re = RegExp(r'^\s*([\w.]+):\s*granted=(true|false)');
     final seen = <String>{};
-    for (final m in requested) {
+    for (final line in out.split('\n')) {
+      final m = re.firstMatch(line);
+      if (m == null) continue;
       final name = m.group(1)!;
       if (seen.add(name)) {
         result.add(AppPermission(name: name, granted: m.group(2) == 'true'));

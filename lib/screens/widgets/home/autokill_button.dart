@@ -14,7 +14,7 @@ class AutokillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 20),
+      padding: const EdgeInsets.only(left: 12),
       child: IconButton(
         tooltip: context.loc.autokill,
         icon: const Icon(Icons.cleaning_services),

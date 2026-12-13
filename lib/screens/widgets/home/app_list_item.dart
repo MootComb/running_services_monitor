@@ -34,8 +34,9 @@ class AppListItem extends StatelessWidget {
       title: AppNameText(packageName: appInfo.packageName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppStyles.titleStyle),
       subtitle: AppListItemSubtitle(appInfo: appInfo, subtitleText: subtitleText),
       trailing: Padding(
-        padding: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsets.only(right: 0),
         child: IconButton(
+          visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.stop_circle_outlined),
           tooltip: loc.stopAllServices,
           onPressed: appInfo.isCoreApp || appInfo.pids.isEmpty ? null : () => stop(context),
