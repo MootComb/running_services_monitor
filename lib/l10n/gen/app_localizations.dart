@@ -2152,6 +2152,12 @@ abstract class AppLocalizations {
   String get periodicAutokillInterval;
 
   String get scanSignatures;
+  String get showSnackBars;
+  String get showDeviceMemory;
+  String get alwaysShowFiltered;
+  String get autokillMode;
+  String get allExceptWhitelist;
+  String get toolbar;
 }
 
 class _AppLocalizationsDelegate

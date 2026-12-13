@@ -1155,4 +1155,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scanSignatures => 'Сканировать подписи';
+  @override
+  String get showSnackBars => 'Показывать уведомления';
+  @override
+  String get showDeviceMemory => 'Показывать память устройства';
+  @override
+  String get alwaysShowFiltered => 'Всегда показывать отмеченные';
+  @override
+  String get autokillMode => 'Режим авто-стопа';
+  @override
+  String get allExceptWhitelist => 'Все кроме белого списка';
+  @override
+  String get toolbar => 'Верхняя панель';
 }

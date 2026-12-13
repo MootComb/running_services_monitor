@@ -486,5 +486,11 @@
   "deny": "Deny",
   "periodicAutokill": "Periodic autokill",
   "periodicAutokillInterval": "Interval (minutes)",
-  "scanSignatures": "Scan signatures"
+  "scanSignatures": "Scan signatures",
+  "showSnackBars": "Show snackbars",
+  "showDeviceMemory": "Show device memory",
+  "alwaysShowFiltered": "Always show filtered apps",
+  "autokillMode": "Autokill mode",
+  "allExceptWhitelist": "All except whitelist",
+  "toolbar": "Toolbar"
 }

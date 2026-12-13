@@ -1140,4 +1140,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scanSignatures => 'Scan signatures';
+  @override
+  String get showSnackBars => 'Show snackbars';
+  @override
+  String get showDeviceMemory => 'Show device memory';
+  @override
+  String get alwaysShowFiltered => 'Always show filtered apps';
+  @override
+  String get autokillMode => 'Autokill mode';
+  @override
+  String get allExceptWhitelist => 'All except whitelist';
+  @override
+  String get toolbar => 'Toolbar';
 }

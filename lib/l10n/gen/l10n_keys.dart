@@ -328,6 +328,12 @@ abstract class L10nKeys {
   static const rootStep3 = 'rootStep3';
   static const rootStep4 = 'rootStep4';
   static const scanSignatures = 'scanSignatures';
+  static const showSnackBars = 'showSnackBars';
+  static const showDeviceMemory = 'showDeviceMemory';
+  static const alwaysShowFiltered = 'alwaysShowFiltered';
+  static const autokillMode = 'autokillMode';
+  static const allExceptWhitelist = 'allExceptWhitelist';
+  static const toolbar = 'toolbar';
 }
 
 extension L10nResolver on AppLocalizations {

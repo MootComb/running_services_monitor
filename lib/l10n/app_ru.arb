@@ -455,5 +455,11 @@
   "deny": "Запретить",
   "periodicAutokill": "Периодический авто-стоп",
   "periodicAutokillInterval": "Интервал (мин)",
-  "scanSignatures": "Сканировать подписи"
+  "scanSignatures": "Сканировать подписи",
+  "showSnackBars": "Показывать уведомления",
+  "showDeviceMemory": "Показывать память устройства",
+  "alwaysShowFiltered": "Всегда показывать отмеченные",
+  "autokillMode": "Режим авто-стопа",
+  "allExceptWhitelist": "Все кроме белого списка",
+  "toolbar": "Верхняя панель"
 }
