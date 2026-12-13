@@ -2151,6 +2151,7 @@ abstract class AppLocalizations {
   String get periodicAutokill;
   String get periodicAutokillInterval;
 
+  String get scanSignatures;
 }
 
 class _AppLocalizationsDelegate

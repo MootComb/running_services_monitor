@@ -2256,4 +2256,6 @@ class AppLocalizationsDeAt extends AppLocalizationsDe {
   String get periodicAutokillInterval => 'Interval (minutes)';
 
 
+  @override
+  String get scanSignatures => 'Scan signatures';
 }

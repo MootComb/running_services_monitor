@@ -3,6 +3,7 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:running_services_monitor/core/utils/log_helper.dart';
 import 'package:running_services_monitor/models/app_settings.dart';
+import 'package:running_services_monitor/services/autokill_channel.dart';
 
 part 'settings_event.dart';
 part 'settings_state.dart';
@@ -11,27 +12,33 @@ part 'settings_bloc.g.dart';
 
 @lazySingleton
 class SettingsBloc extends HydratedBloc<SettingsEvent, SettingsState> {
-  SettingsBloc() : super(const SettingsState()) {
-    on<_SetAutoRefreshInterval>(_onSetAutoRefreshInterval);
+  SettingsBloc() : super(SettingsState(settings: const AppSettings())) {
     on<_SetAutoRefreshEnabled>(_onSetAutoRefreshEnabled);
+    on<_SetAutoRefreshInterval>(_onSetAutoRefreshInterval);
     on<_SetAppControlMode>(_onSetAppControlMode);
-    on<_SetShowSection>(_onSetShowSection);
     on<_SetShowConfirmations>(_onSetShowConfirmations);
+    on<_SetShowSection>(_onSetShowSection);
+    on<_SetPeriodicAutokillEnabled>(_onSetPeriodicAutokillEnabled);
+    on<_SetPeriodicAutokillInterval>(_onSetPeriodicAutokillInterval);
   }
 
-  void _onSetAutoRefreshInterval(_SetAutoRefreshInterval event, Emitter<SettingsState> emit) {
-    emit(state.copyWith(settings: state.settings.copyWith(autoRefreshInterval: event.interval)));
+  Future<void> _onSetAutoRefreshEnabled(_SetAutoRefreshEnabled event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(autoRefreshEnabled: event.value)));
   }
 
-  void _onSetAutoRefreshEnabled(_SetAutoRefreshEnabled event, Emitter<SettingsState> emit) {
-    emit(state.copyWith(settings: state.settings.copyWith(autoRefreshEnabled: event.enabled)));
+  Future<void> _onSetAutoRefreshInterval(_SetAutoRefreshInterval event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(autoRefreshInterval: event.value)));
   }
 
-  void _onSetAppControlMode(_SetAppControlMode event, Emitter<SettingsState> emit) {
+  Future<void> _onSetAppControlMode(_SetAppControlMode event, Emitter<SettingsState> emit) async {
     emit(state.copyWith(settings: state.settings.copyWith(appControlMode: event.mode)));
   }
 
-  void _onSetShowSection(_SetShowSection event, Emitter<SettingsState> emit) {
+  Future<void> _onSetShowConfirmations(_SetShowConfirmations event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(showConfirmations: event.value)));
+  }
+
+  Future<void> _onSetShowSection(_SetShowSection event, Emitter<SettingsState> emit) async {
     final s = state.settings;
     final next = switch (event.section) {
       'tree' => s.copyWith(showProcessTree: event.value),
@@ -46,8 +53,14 @@ class SettingsBloc extends HydratedBloc<SettingsEvent, SettingsState> {
     emit(state.copyWith(settings: next));
   }
 
-  void _onSetShowConfirmations(_SetShowConfirmations event, Emitter<SettingsState> emit) {
-    emit(state.copyWith(settings: state.settings.copyWith(showConfirmations: event.value)));
+  Future<void> _onSetPeriodicAutokillEnabled(_SetPeriodicAutokillEnabled event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(periodicAutokillEnabled: event.value)));
+    await AutokillChannel.configurePeriodic(event.value, state.settings.periodicAutokillIntervalMinutes);
+  }
+
+  Future<void> _onSetPeriodicAutokillInterval(_SetPeriodicAutokillInterval event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(settings: state.settings.copyWith(periodicAutokillIntervalMinutes: event.minutes)));
+    await AutokillChannel.configurePeriodic(state.settings.periodicAutokillEnabled, event.minutes);
   }
 
   @override

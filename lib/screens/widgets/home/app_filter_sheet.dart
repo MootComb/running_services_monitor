@@ -4,10 +4,8 @@ import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.da
 import 'package:running_services_monitor/core/app_styles.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
-import 'package:running_services_monitor/models/app_filter_entry.dart';
 import 'package:running_services_monitor/models/service_info.dart';
-import '../common/app_icon.dart';
-import '../common/app_name_text.dart';
+import 'app_filter_sheet_content.dart';
 
 class AppFilterSheet extends StatelessWidget {
   final List<AppProcessInfo> apps;
@@ -62,62 +60,8 @@ class AppFilterSheet extends StatelessWidget {
             const Divider(),
             Expanded(
               child: apps.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: AppStyles.padding24,
-                        child: Text(context.loc.noAppsFound, style: AppStyles.bodyStyle),
-                      ),
-                    )
-                  : BlocSelector<AppFilterBloc, AppFilterState, Map<String, AppFilterEntry>>(
-                      selector: (state) => state.entries,
-                      builder: (context, entries) {
-                        return ListView.builder(
-                          controller: scrollController,
-                          itemCount: apps.length,
-                          itemBuilder: (context, index) {
-                            final app = apps[index];
-                            final mode = entries[app.packageName]?.mode ?? AppFilterMode.none;
-                            return ListTile(
-                              leading: AppIcon(appInfo: app, size: 36),
-                              title: AppNameText(
-                                packageName: app.packageName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppStyles.titleStyle,
-                              ),
-                              subtitle: Text(
-                                app.packageName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppStyles.captionStyle,
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  PopupMenuButton<AppFilterMode>(
-                                    tooltip: context.loc.whitelistBlacklist,
-                                    initialValue: mode,
-                                    onSelected: (m) => getIt<AppFilterBloc>().add(AppFilterEvent.setMode(app.packageName, m)),
-                                    itemBuilder: (context) => [
-                                      PopupMenuItem(value: AppFilterMode.none, child: Text(context.loc.none)),
-                                      PopupMenuItem(value: AppFilterMode.whitelist, child: Text(context.loc.whitelist)),
-                                      PopupMenuItem(value: AppFilterMode.blacklist, child: Text(context.loc.blacklist)),
-                                    ],
-                                    child: Icon(
-                                      switch (mode) {
-                                        AppFilterMode.none => Icons.remove_circle_outline,
-                                        AppFilterMode.whitelist => Icons.check_circle,
-                                        AppFilterMode.blacklist => Icons.block,
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    ),
+                  ? Center(child: Padding(padding: AppStyles.padding24, child: Text(context.loc.noAppsFound, style: AppStyles.bodyStyle)))
+                  : AppFilterSheetContent(apps: apps, scrollController: scrollController),
             ),
           ],
         ),

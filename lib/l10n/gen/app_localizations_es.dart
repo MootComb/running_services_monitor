@@ -2264,4 +2264,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get periodicAutokillInterval => 'Interval (minutes)';
 
 
+  @override
+  String get scanSignatures => 'Scan signatures';
 }

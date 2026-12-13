@@ -2257,4 +2257,6 @@ class AppLocalizationsFrCa extends AppLocalizationsFr {
   String get periodicAutokillInterval => 'Interval (minutes)';
 
 
+  @override
+  String get scanSignatures => 'Scan signatures';
 }

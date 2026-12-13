@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'linux_process_info.freezed.dart';
-part 'linux_process_info.g.dart';
 
 @freezed
 abstract class LinuxProcessInfo with _$LinuxProcessInfo {
@@ -11,17 +10,14 @@ abstract class LinuxProcessInfo with _$LinuxProcessInfo {
     required int uid,
     required String user,
     required String name,
+    String? state,
     String? cmdline,
     String? exePath,
-    String? state,
     int? oomScoreAdj,
-    double? rssKb,
-    double? pssKb,
-    String? packageName,
     int? startTimeTicks,
-    int? uptimeTicks,
-    DateTime? startTime,
+    @Default(false) bool isSuspicious,
+    String? suspiciousReason,
+    @Default([]) List<DateTime> restartHistory,
+    @Default(0) int networkConnectionCount,
   }) = _LinuxProcessInfo;
-
-  factory LinuxProcessInfo.fromJson(Map<String, dynamic> json) => _$LinuxProcessInfoFromJson(json);
 }

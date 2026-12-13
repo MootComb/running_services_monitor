@@ -1153,4 +1153,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get periodicAutokillInterval => 'Интервал (мин)';
 
 
+  @override
+  String get scanSignatures => 'Сканировать подписи';
 }

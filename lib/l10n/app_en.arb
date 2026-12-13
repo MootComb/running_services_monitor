@@ -485,5 +485,6 @@
   "ignore": "Ignore",
   "deny": "Deny",
   "periodicAutokill": "Periodic autokill",
-  "periodicAutokillInterval": "Interval (minutes)"
+  "periodicAutokillInterval": "Interval (minutes)",
+  "scanSignatures": "Scan signatures"
 }

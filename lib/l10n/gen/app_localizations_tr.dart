@@ -1144,4 +1144,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get periodicAutokillInterval => 'Interval (minutes)';
 
 
+  @override
+  String get scanSignatures => 'Scan signatures';
 }

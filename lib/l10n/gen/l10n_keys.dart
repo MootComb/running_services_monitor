@@ -327,6 +327,7 @@ abstract class L10nKeys {
   static const rootStep2 = 'rootStep2';
   static const rootStep3 = 'rootStep3';
   static const rootStep4 = 'rootStep4';
+  static const scanSignatures = 'scanSignatures';
 }
 
 extension L10nResolver on AppLocalizations {
