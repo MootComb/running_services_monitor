@@ -26,8 +26,7 @@ class AppControlPermissionsSectionState extends State<AppControlPermissionsSecti
   }
 
   Future<void> load() async {
-    final service = getIt<AppPermissionsService>();
-    final list = await service.list(widget.packageName);
+    final list = await getIt<AppPermissionsService>().list(widget.packageName);
     if (mounted) {
       setState(() {
         permissions = list;
@@ -38,30 +37,39 @@ class AppControlPermissionsSectionState extends State<AppControlPermissionsSecti
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: AppStyles.cardMargin,
-      child: Padding(
-        padding: AppStyles.padding16,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.loc.permissions, style: AppStyles.titleStyle),
-            AppStyles.spacingH8,
-            if (loading)
-              const Center(child: CircularProgressIndicator())
-            else if (permissions.isEmpty)
-              Text(context.loc.noEvents)
-            else
-              ...permissions.map((p) => SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(p.name.split('.').last, style: AppStyles.bodyStyle),
-                subtitle: Text(p.name, style: AppStyles.captionStyle),
-                value: p.granted,
-                onChanged: (v) => context.read<AppControlBloc>().add(
-                  v ? AppControlEvent.grantPermission(widget.packageName, p.name) : AppControlEvent.revokePermission(widget.packageName, p.name),
-                ),
-              )),
-          ],
+    return BlocListener<AppControlBloc, AppControlState>(
+      listener: (context, state) {
+        state.mapOrNull(
+          success: (_) => load(),
+        );
+      },
+      child: Card(
+        margin: AppStyles.cardMargin,
+        child: Padding(
+          padding: AppStyles.padding16,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.loc.permissions, style: AppStyles.titleStyle),
+              AppStyles.spacingH8,
+              if (loading)
+                const Center(child: CircularProgressIndicator())
+              else if (permissions.isEmpty)
+                Text(context.loc.noEvents)
+              else
+                ...permissions.map((p) => SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(p.name.split('.').last, style: AppStyles.bodyStyle),
+                  subtitle: Text('${p.name} · ${p.granted ? context.loc.granted : context.loc.denied}', style: AppStyles.captionStyle),
+                  value: p.granted,
+                  onChanged: (v) {
+                    context.read<AppControlBloc>().add(
+                      v ? AppControlEvent.grantPermission(widget.packageName, p.name) : AppControlEvent.revokePermission(widget.packageName, p.name),
+                    );
+                  },
+                )),
+            ],
+          ),
         ),
       ),
     );

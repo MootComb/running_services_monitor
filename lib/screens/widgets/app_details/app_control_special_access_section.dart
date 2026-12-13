@@ -26,8 +26,7 @@ class AppControlSpecialAccessSectionState extends State<AppControlSpecialAccessS
   }
 
   Future<void> load() async {
-    final service = getIt<AppOpsService>();
-    final list = await service.list(widget.packageName);
+    final list = await getIt<AppOpsService>().list(widget.packageName);
     if (mounted) {
       setState(() {
         modes = list;
@@ -38,36 +37,39 @@ class AppControlSpecialAccessSectionState extends State<AppControlSpecialAccessS
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: AppStyles.cardMargin,
-      child: Padding(
-        padding: AppStyles.padding16,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.loc.specialAccess, style: AppStyles.titleStyle),
-            AppStyles.spacingH8,
-            if (loading)
-              const Center(child: CircularProgressIndicator())
-            else
-              ...modes.entries.map((e) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(e.key, style: AppStyles.bodyStyle),
-                subtitle: SegmentedButton<String>(
-                  segments: [
-                    ButtonSegment(value: 'allow', label: Text(context.loc.allow)),
-                    ButtonSegment(value: 'default', label: Text(context.loc.ignore)),
-                    ButtonSegment(value: 'deny', label: Text(context.loc.deny)),
-                  ],
-                  selected: {e.value == 'default' ? 'default' : e.value},
-                  onSelectionChanged: (s) {
-                    final mode = s.first;
-                    context.read<AppControlBloc>().add(AppControlEvent.setAppOp(widget.packageName, e.key, mode));
-                    setState(() => modes[e.key] = mode);
-                  },
-                ),
-              )),
-          ],
+    return BlocListener<AppControlBloc, AppControlState>(
+      listener: (context, state) {
+        state.mapOrNull(success: (_) => load());
+      },
+      child: Card(
+        margin: AppStyles.cardMargin,
+        child: Padding(
+          padding: AppStyles.padding16,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.loc.specialAccess, style: AppStyles.titleStyle),
+              AppStyles.spacingH8,
+              if (loading)
+                const Center(child: CircularProgressIndicator())
+              else
+                ...modes.entries.map((e) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(e.key, style: AppStyles.bodyStyle),
+                  subtitle: SegmentedButton<String>(
+                    segments: [
+                      ButtonSegment(value: 'allow', label: Text(context.loc.allow)),
+                      ButtonSegment(value: 'default', label: Text(context.loc.ignore)),
+                      ButtonSegment(value: 'deny', label: Text(context.loc.deny)),
+                    ],
+                    selected: {e.value == 'default' ? 'default' : e.value},
+                    onSelectionChanged: (s) {
+                      context.read<AppControlBloc>().add(AppControlEvent.setAppOp(widget.packageName, e.key, s.first));
+                    },
+                  ),
+                )),
+            ],
+          ),
         ),
       ),
     );
