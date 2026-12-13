@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:running_services_monitor/bloc/home_bloc/home_bloc.dart';
 import 'package:running_services_monitor/bloc/home_ui_bloc/home_ui_bloc.dart';
@@ -9,6 +10,7 @@ import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
+import 'package:running_services_monitor/utils/loc_resolver.dart';
 import 'widgets/settings/shizuku_permission_dialog.dart';
 import 'widgets/home/home_body.dart';
 import 'widgets/home/search_field.dart';
@@ -98,15 +100,11 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       ],
       child: Scaffold(
         appBar: AppBar(
-          bottom: BlocSelector<HomeBloc, HomeState, bool>(
-            bloc: homeBloc,
-            selector: (state) => state.value.isSearching,
-            builder: (context, isSearching) {
-              return PreferredSize(
-                preferredSize: const Size.fromHeight(56),
-                child: isSearching ? SearchField(controller: searchController) : HomeTabBar(tabController: tabController, showCoreApps: showCoreApps),
-              );
-            },
+          bottom: HomeAppBarBottom(
+            homeBloc: homeBloc,
+            searchController: searchController,
+            tabController: tabController,
+            showCoreApps: showCoreApps,
           ),
           actions: [
             HomeAppBarActions(
@@ -165,11 +163,14 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ],
           child: NotificationListener<UserScrollNotification>(
             onNotification: (notification) {
-              final direction = switch (notification.direction) {
-                ScrollDirection.forward => UiScrollDirection.forward,
-                ScrollDirection.reverse => UiScrollDirection.reverse,
-                ScrollDirection.idle => UiScrollDirection.idle,
-              };
+              final UiScrollDirection direction;
+              if (notification.direction == ScrollDirection.forward) {
+                direction = UiScrollDirection.forward;
+              } else if (notification.direction == ScrollDirection.reverse) {
+                direction = UiScrollDirection.reverse;
+              } else {
+                direction = UiScrollDirection.idle;
+              }
               homeUiBloc.add(HomeUiEvent.scrollDirectionChanged(direction));
               return false;
             },
@@ -177,6 +178,37 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
         ),
       ),
+    );
+  }
+}
+
+class HomeAppBarBottom extends StatelessWidget implements PreferredSizeWidget {
+  final HomeBloc homeBloc;
+  final TextEditingController searchController;
+  final TabController? tabController;
+  final bool showCoreApps;
+
+  const HomeAppBarBottom({
+    super.key,
+    required this.homeBloc,
+    required this.searchController,
+    required this.tabController,
+    required this.showCoreApps,
+  });
+
+  @override
+  Size get preferredSize => const Size.fromHeight(56);
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<HomeBloc, HomeState, bool>(
+      bloc: homeBloc,
+      selector: (state) => state.value.isSearching,
+      builder: (context, isSearching) {
+        return isSearching
+            ? SearchField(controller: searchController)
+            : HomeTabBar(tabController: tabController, showCoreApps: showCoreApps);
+      },
     );
   }
 }

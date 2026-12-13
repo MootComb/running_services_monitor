@@ -88,7 +88,7 @@ class _AppListState extends State<AppList> with AutomaticKeepAliveClientMixin {
                                       child: Container(
                                         color: Theme.of(context).colorScheme.surface,
                                         padding: EdgeInsets.only(bottom: 10),
-                                        child: RamBar(ramInfo: state.ramInfo, isLoading: state.isLoadingRam),
+                                        child: HomeRamBarGate(ramInfo: state.ramInfo, isLoading: state.isLoadingRam),
                                       ),
                                     ),
                                     Divider(height: 1),
