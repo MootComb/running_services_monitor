@@ -1,10 +1,11 @@
 import 'package:running_services_monitor/models/persistence_entry.dart';
 
 class PersistenceParser {
-  static final _actionLine = RegExp(r'^\s{4,8}([a-zA-Z0-9_.]+\.(?:BOOT_COMPLETED|LOCKED_BOOT_COMPLETED|PRE_BOOT_COMPLETED)):\s*$');
   static final _actionLineIndented = RegExp(r'^\s{0,8}([a-zA-Z0-9_.]+\.(?:BOOT_COMPLETED|LOCKED_BOOT_COMPLETED|PRE_BOOT_COMPLETED)):\s*$');
   static final _receiverLine = RegExp(r'^\s+[0-9a-f]+\s+([\w.]+)/([\w.$]+)');
   static final _componentInfo = RegExp(r'ComponentInfo\{([\w.]+)/([\w.$]+)\}');
+  static final _vpnPkg = RegExp(r'VPN.*?pkg[=:]\s*([\w.]+)');
+  static final _tunLine = RegExp(r'^\s*\d+:\s+(tun\d+|ppp\d+):.*?uid=(\d+)');
 
   static List<PersistenceEntry> parseBootReceivers(String output) {
     final result = <PersistenceEntry>[];
@@ -59,7 +60,27 @@ class PersistenceParser {
   }
 
   static List<PersistenceEntry> parseVpn(String output) {
-    return [];
+    final result = <PersistenceEntry>[];
+    final seen = <String>{};
+    for (final raw in output.split('\n')) {
+      final m1 = _vpnPkg.firstMatch(raw);
+      if (m1 != null) {
+        final pkg = m1.group(1)!;
+        if (seen.add(pkg)) {
+          result.add(PersistenceEntry(packageName: pkg, type: PersistenceType.vpn, detail: 'vpn_service'));
+        }
+        continue;
+      }
+      final m2 = _tunLine.firstMatch(raw);
+      if (m2 != null) {
+        final iface = m2.group(1)!;
+        final uid = m2.group(2)!;
+        if (seen.add('iface:$iface')) {
+          result.add(PersistenceEntry(packageName: 'uid=$uid', type: PersistenceType.vpn, detail: iface));
+        }
+      }
+    }
+    return result;
   }
 
   static List<PersistenceEntry> parseNotificationListeners(String output) {
