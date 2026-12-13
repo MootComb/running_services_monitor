@@ -10,14 +10,15 @@ part 'app_control_bloc.freezed.dart';
 
 @injectable
 class AppControlBloc extends Bloc<AppControlEvent, AppControlState> {
-  final AppControlService _service;
+  final AppControlService service;
 
-  AppControlBloc(this._service) : super(const AppControlState.initial()) {
+  AppControlBloc(this.service) : super(const AppControlState.initial()) {
     on<_Disable>(_onDisable);
     on<_Enable>(_onEnable);
     on<_Freeze>(_onFreeze);
     on<_Unfreeze>(_onUnfreeze);
     on<_Uninstall>(_onUninstall);
+    on<_GrantPermission>(_onGrantPermission);
     on<_RevokePermission>(_onRevokePermission);
     on<_SetAppOp>(_onSetAppOp);
     on<_Reset>(_onReset);
@@ -26,7 +27,7 @@ class AppControlBloc extends Bloc<AppControlEvent, AppControlState> {
   Future<void> _onDisable(_Disable event, Emitter<AppControlState> emit) async {
     emit(const AppControlState.running());
     try {
-      final ok = await _service.disable(event.packageName);
+      final ok = await service.disable(event.packageName);
       emit(ok ? AppControlState.success(action: 'disabled', packageName: event.packageName) : const AppControlState.error(message: 'failed'));
     } catch (e, s) {
       logError(e, s);
@@ -37,7 +38,7 @@ class AppControlBloc extends Bloc<AppControlEvent, AppControlState> {
   Future<void> _onEnable(_Enable event, Emitter<AppControlState> emit) async {
     emit(const AppControlState.running());
     try {
-      final ok = await _service.enable(event.packageName);
+      final ok = await service.enable(event.packageName);
       emit(ok ? AppControlState.success(action: 'enabled', packageName: event.packageName) : const AppControlState.error(message: 'failed'));
     } catch (e, s) {
       logError(e, s);
@@ -48,7 +49,7 @@ class AppControlBloc extends Bloc<AppControlEvent, AppControlState> {
   Future<void> _onFreeze(_Freeze event, Emitter<AppControlState> emit) async {
     emit(const AppControlState.running());
     try {
-      final ok = await _service.freeze(event.packageName);
+      final ok = await service.freeze(event.packageName);
       emit(ok ? AppControlState.success(action: 'frozen', packageName: event.packageName) : const AppControlState.error(message: 'failed'));
     } catch (e, s) {
       logError(e, s);
@@ -59,7 +60,7 @@ class AppControlBloc extends Bloc<AppControlEvent, AppControlState> {
   Future<void> _onUnfreeze(_Unfreeze event, Emitter<AppControlState> emit) async {
     emit(const AppControlState.running());
     try {
-      final ok = await _service.unfreeze(event.packageName);
+      final ok = await service.unfreeze(event.packageName);
       emit(ok ? AppControlState.success(action: 'unfrozen', packageName: event.packageName) : const AppControlState.error(message: 'failed'));
     } catch (e, s) {
       logError(e, s);
@@ -70,8 +71,19 @@ class AppControlBloc extends Bloc<AppControlEvent, AppControlState> {
   Future<void> _onUninstall(_Uninstall event, Emitter<AppControlState> emit) async {
     emit(const AppControlState.running());
     try {
-      final ok = event.keepData ? await _service.uninstallKeepData(event.packageName) : await _service.uninstallForUser(event.packageName);
+      final ok = event.keepData ? await service.uninstallKeepData(event.packageName) : await service.uninstallForUser(event.packageName);
       emit(ok ? AppControlState.success(action: 'uninstalled', packageName: event.packageName) : const AppControlState.error(message: 'failed'));
+    } catch (e, s) {
+      logError(e, s);
+      emit(const AppControlState.error(message: 'error'));
+    }
+  }
+
+  Future<void> _onGrantPermission(_GrantPermission event, Emitter<AppControlState> emit) async {
+    emit(const AppControlState.running());
+    try {
+      final ok = await service.grantPermission(event.packageName, event.permission);
+      emit(ok ? AppControlState.success(action: 'granted', packageName: event.packageName) : const AppControlState.error(message: 'failed'));
     } catch (e, s) {
       logError(e, s);
       emit(const AppControlState.error(message: 'error'));
@@ -81,7 +93,7 @@ class AppControlBloc extends Bloc<AppControlEvent, AppControlState> {
   Future<void> _onRevokePermission(_RevokePermission event, Emitter<AppControlState> emit) async {
     emit(const AppControlState.running());
     try {
-      final ok = await _service.revokePermission(event.packageName, event.permission);
+      final ok = await service.revokePermission(event.packageName, event.permission);
       emit(ok ? AppControlState.success(action: 'revoked', packageName: event.packageName) : const AppControlState.error(message: 'failed'));
     } catch (e, s) {
       logError(e, s);
@@ -92,7 +104,7 @@ class AppControlBloc extends Bloc<AppControlEvent, AppControlState> {
   Future<void> _onSetAppOp(_SetAppOp event, Emitter<AppControlState> emit) async {
     emit(const AppControlState.running());
     try {
-      final ok = await _service.setAppOp(event.packageName, event.op, event.mode);
+      final ok = await service.setAppOp(event.packageName, event.op, event.mode);
       emit(ok ? AppControlState.success(action: 'appop', packageName: event.packageName) : const AppControlState.error(message: 'failed'));
     } catch (e, s) {
       logError(e, s);
