@@ -8,36 +8,55 @@ class LinuxProcessService {
   final ShizukuService _shizuku;
   LinuxProcessService(this._shizuku);
 
+  static const _psCmd = r'ps -A -o USER,PID,PPID,S,NAME 2>/dev/null';
+  static const _procCmd =
+      r'for p in /proc/[0-9]*; do echo "=== $(basename $p)"; cat $p/comm 2>/dev/null; grep -E "^(PPid|Uid):" $p/status 2>/dev/null; done';
+
   Future<List<LinuxProcessInfo>> listProcesses() async {
-    final out = await _shizuku.executeCommand('ps -A -o USER,PID,PPID,S,NAME 2>/dev/null', logCommand: false) ?? '';
-    var processes = LinuxProcessParser.parsePsOutput(out);
-    if (processes.isEmpty) {
-      final fallback = await _shizuku.executeCommand('ls /proc | grep -E "^[0-9]+$"', logCommand: false) ?? '';
-      processes = await _buildFromProc(fallback);
-    }
-    return processes;
+    final out = await _shizuku.executeCommand(_psCmd, logCommand: false) ?? '';
+    final processes = LinuxProcessParser.parsePsOutput(out);
+    if (processes.isNotEmpty) return processes;
+    return _buildFromProc();
   }
 
-  Future<List<LinuxProcessInfo>> _buildFromProc(String pidsList) async {
+  Future<List<LinuxProcessInfo>> _buildFromProc() async {
+    final combined = await _shizuku.executeCommand(_procCmd, logCommand: false) ?? '';
     final result = <LinuxProcessInfo>[];
-    for (final line in pidsList.split('\n')) {
-      final pid = int.tryParse(line.trim());
-      if (pid == null) continue;
-      final commOut = await _shizuku.executeCommand('cat /proc/\$pid/comm 2>/dev/null', logCommand: false) ?? '';
-      final statusOut = await _shizuku.executeCommand('cat /proc/\$pid/status 2>/dev/null | grep -E "^(PPid|Uid):"', logCommand: false) ?? '';
-      if (commOut.trim().isEmpty) continue;
-      final ppidMatch = RegExp(r'PPid:\s*(\d+)').firstMatch(statusOut);
-      final uidMatch = RegExp(r'Uid:\s*(\d+)').firstMatch(statusOut);
-      final ppid = int.tryParse(ppidMatch?.group(1) ?? '') ?? 0;
-      final uid = int.tryParse(uidMatch?.group(1) ?? '') ?? 0;
-      result.add(LinuxProcessInfo(
-        pid: pid,
-        ppid: ppid,
-        uid: uid,
-        user: uid.toString(),
-        name: commOut.trim(),
-      ));
+    var currentPid = 0;
+    String? name;
+    var ppid = 0;
+    var uid = 0;
+    void flush() {
+      if (currentPid > 0 && name != null) {
+        result.add(LinuxProcessInfo(
+          pid: currentPid,
+          ppid: ppid,
+          uid: uid,
+          user: uid.toString(),
+          name: name!,
+        ));
+      }
+      name = null;
+      ppid = 0;
+      uid = 0;
     }
+    for (final raw in combined.split('\n')) {
+      final line = raw.trim();
+      if (line.startsWith('=== ')) {
+        flush();
+        currentPid = int.tryParse(line.substring(4)) ?? 0;
+        continue;
+      }
+      if (currentPid == 0) continue;
+      if (line.startsWith('PPid:')) {
+        ppid = int.tryParse(line.substring(5).trim()) ?? 0;
+      } else if (line.startsWith('Uid:')) {
+        uid = int.tryParse(line.substring(4).trim().split(RegExp(r"\s+")).first) ?? 0;
+      } else if (line.isNotEmpty && name == null) {
+        name = line;
+      }
+    }
+    flush();
     return result;
   }
 
