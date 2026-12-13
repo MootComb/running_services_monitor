@@ -10,9 +10,9 @@ class NetworkService {
   NetworkService(this.shizuku);
 
   Future<List<NetworkConnectionInfo>> listConnections() async {
-    final tcp4 = await shizuku.executeCommand('su -c "cat /proc/net/tcp"', logCommand: false) ?? '';
-    final tcp6 = await shizuku.executeCommand('su -c "cat /proc/net/tcp6"', logCommand: false) ?? '';
-    final udp4 = await shizuku.executeCommand('su -c "cat /proc/net/udp"', logCommand: false) ?? '';
+    final tcp4 = await shizuku.executeCommand('cat /proc/net/tcp', logCommand: false) ?? '';
+    final tcp6 = await shizuku.executeCommand('cat /proc/net/tcp6', logCommand: false) ?? '';
+    final udp4 = await shizuku.executeCommand('cat /proc/net/udp', logCommand: false) ?? '';
     final combined = [
       ...NetworkConnectionParser.parseProcNetTcp(tcp4, 'tcp'),
       ...NetworkConnectionParser.parseProcNetTcp(tcp6, 'tcp6'),

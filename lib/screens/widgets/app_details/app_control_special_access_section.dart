@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:running_services_monitor/bloc/app_control_bloc/app_control_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
+import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/services/app_ops_service.dart';
 
@@ -25,7 +26,7 @@ class AppControlSpecialAccessSectionState extends State<AppControlSpecialAccessS
   }
 
   Future<void> load() async {
-    final service = context.read<AppOpsService>();
+    final service = getIt<AppOpsService>();
     final list = await service.list(widget.packageName);
     if (mounted) {
       setState(() {
