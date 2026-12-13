@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
+import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/models/app_filter_entry.dart';
 import 'package:running_services_monitor/models/service_info.dart';
@@ -18,8 +19,8 @@ class AppFilterSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) => BlocProvider.value(
-        value: context.read<AppFilterBloc>(),
+      builder: (_) => BlocProvider.value(
+        value: getIt<AppFilterBloc>(),
         child: AppFilterSheet(apps: apps),
       ),
     );
@@ -68,34 +69,34 @@ class AppFilterSheet extends StatelessWidget {
                       ),
                     )
                   : BlocSelector<AppFilterBloc, AppFilterState, Map<String, AppFilterEntry>>(
-                selector: (state) => state.entries,
-                builder: (context, entries) {
-                  return ListView.builder(
-                    controller: scrollController,
-                    itemCount: apps.length,
-                    itemBuilder: (context, index) {
-                      final app = apps[index];
-                      final mode = entries[app.packageName]?.mode ?? AppFilterMode.none;
-                      return ListTile(
-                        leading: AppIcon(appInfo: app, size: 36),
-                        title: AppNameText(packageName: app.packageName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppStyles.titleStyle),
-                        subtitle: Text(app.packageName, style: AppStyles.captionStyle),
-                        trailing: SegmentedButton<AppFilterMode>(
-                          segments: [
-                            ButtonSegment(value: AppFilterMode.none, label: Text(context.loc.none), icon: const Icon(Icons.block, size: 16)),
-                            ButtonSegment(value: AppFilterMode.whitelist, label: Text(context.loc.whitelist), icon: const Icon(Icons.check, size: 16)),
-                            ButtonSegment(value: AppFilterMode.blacklist, label: Text(context.loc.blacklist), icon: const Icon(Icons.close, size: 16)),
-                          ],
-                          selected: {mode},
-                          onSelectionChanged: (s) {
-                            context.read<AppFilterBloc>().add(AppFilterEvent.setMode(app.packageName, s.first));
+                      selector: (state) => state.entries,
+                      builder: (context, entries) {
+                        return ListView.builder(
+                          controller: scrollController,
+                          itemCount: apps.length,
+                          itemBuilder: (context, index) {
+                            final app = apps[index];
+                            final mode = entries[app.packageName]?.mode ?? AppFilterMode.none;
+                            return ListTile(
+                              leading: AppIcon(appInfo: app, size: 36),
+                              title: AppNameText(packageName: app.packageName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppStyles.titleStyle),
+                              subtitle: Text(app.packageName, style: AppStyles.captionStyle),
+                              trailing: SegmentedButton<AppFilterMode>(
+                                segments: [
+                                  ButtonSegment(value: AppFilterMode.none, label: Text(context.loc.none), icon: const Icon(Icons.block, size: 16)),
+                                  ButtonSegment(value: AppFilterMode.whitelist, label: Text(context.loc.whitelist), icon: const Icon(Icons.check, size: 16)),
+                                  ButtonSegment(value: AppFilterMode.blacklist, label: Text(context.loc.blacklist), icon: const Icon(Icons.close, size: 16)),
+                                ],
+                                selected: {mode},
+                                onSelectionChanged: (s) {
+                                  getIt<AppFilterBloc>().add(AppFilterEvent.setMode(app.packageName, s.first));
+                                },
+                              ),
+                            );
                           },
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
+                        );
+                      },
+                    ),
             ),
           ],
         ),

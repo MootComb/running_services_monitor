@@ -14,8 +14,9 @@ class SettingsBloc extends HydratedBloc<SettingsEvent, SettingsState> {
   SettingsBloc() : super(const SettingsState()) {
     on<_SetAutoRefreshInterval>(_onSetAutoRefreshInterval);
     on<_SetAutoRefreshEnabled>(_onSetAutoRefreshEnabled);
-    on<_SetAppControlInDetails>(_onSetAppControlInDetails);
+    on<_SetAppControlMode>(_onSetAppControlMode);
     on<_SetShowSection>(_onSetShowSection);
+    on<_SetShowConfirmations>(_onSetShowConfirmations);
   }
 
   void _onSetAutoRefreshInterval(_SetAutoRefreshInterval event, Emitter<SettingsState> emit) {
@@ -26,8 +27,8 @@ class SettingsBloc extends HydratedBloc<SettingsEvent, SettingsState> {
     emit(state.copyWith(settings: state.settings.copyWith(autoRefreshEnabled: event.enabled)));
   }
 
-  void _onSetAppControlInDetails(_SetAppControlInDetails event, Emitter<SettingsState> emit) {
-    emit(state.copyWith(settings: state.settings.copyWith(appControlInDetails: event.value)));
+  void _onSetAppControlMode(_SetAppControlMode event, Emitter<SettingsState> emit) {
+    emit(state.copyWith(settings: state.settings.copyWith(appControlMode: event.mode)));
   }
 
   void _onSetShowSection(_SetShowSection event, Emitter<SettingsState> emit) {
@@ -43,6 +44,10 @@ class SettingsBloc extends HydratedBloc<SettingsEvent, SettingsState> {
       _ => s,
     };
     emit(state.copyWith(settings: next));
+  }
+
+  void _onSetShowConfirmations(_SetShowConfirmations event, Emitter<SettingsState> emit) {
+    emit(state.copyWith(settings: state.settings.copyWith(showConfirmations: event.value)));
   }
 
   @override

@@ -7,9 +7,8 @@ import 'package:running_services_monitor/core/dependency_injection/dependency_in
 import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/core/constants.dart';
 import 'package:running_services_monitor/bloc/about_bloc/about_bloc.dart';
+import 'package:running_services_monitor/models/app_settings.dart';
 import 'package:running_services_monitor/utils/url_launcher_helper.dart';
-import 'package:running_services_monitor/models/changelog_info.dart';
-import 'package:running_services_monitor/models/contributor_info.dart';
 import 'package:running_services_monitor/screens/widgets/about/about_info_tile.dart';
 import 'package:running_services_monitor/screens/widgets/about/changelog_list_tile.dart';
 import 'package:running_services_monitor/screens/widgets/about/contributor_list_tile.dart';
@@ -22,7 +21,7 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(context.loc.settings, style: AppStyles.headlineStyle)),
       body: ListView(
-        padding: AppStyles.padding16,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         children: [
           _section(context, context.loc.themeSection),
           BlocBuilder<ThemeBloc, AppThemeMode>(
@@ -49,11 +48,13 @@ class SettingsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
                     title: Text(context.loc.autoUpdate),
                     value: s.autoRefreshEnabled,
                     onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setAutoRefreshEnabled(v)),
                   ),
                   ListTile(
+                    contentPadding: EdgeInsets.zero,
                     title: Text(context.loc.interval),
                     subtitle: Text(_formatDuration(s.autoRefreshInterval)),
                     trailing: const Icon(Icons.edit),
@@ -69,15 +70,27 @@ class SettingsScreen extends StatelessWidget {
             bloc: getIt<SettingsBloc>(),
             builder: (context, state) {
               final s = state.settings;
-              return Column(
-                children: [
-                  SwitchListTile(
-                    title: Text(context.loc.appControlTab),
-                    subtitle: Text(context.loc.appControlTabHint),
-                    value: s.appControlInDetails,
-                    onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setAppControlInDetails(v)),
-                  ),
+              return SegmentedButton<AppControlMode>(
+                segments: [
+                  ButtonSegment(value: AppControlMode.off, label: Text(context.loc.none)),
+                  ButtonSegment(value: AppControlMode.top, label: Text(context.loc.appControlTop)),
+                  ButtonSegment(value: AppControlMode.tab, label: Text(context.loc.appControlTab)),
                 ],
+                selected: {s.appControlMode},
+                onSelectionChanged: (sel) => getIt<SettingsBloc>().add(SettingsEvent.setAppControlMode(sel.first)),
+              );
+            },
+          ),
+          AppStyles.spacingH24,
+          _section(context, context.loc.confirmations),
+          BlocBuilder<SettingsBloc, SettingsState>(
+            bloc: getIt<SettingsBloc>(),
+            builder: (context, state) {
+              return SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.loc.showConfirmations),
+                value: state.settings.showConfirmations,
+                onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowConfirmations(v)),
               );
             },
           ),
@@ -89,13 +102,13 @@ class SettingsScreen extends StatelessWidget {
               final s = state.settings;
               return Column(
                 children: [
-                  SwitchListTile(title: Text(context.loc.processTree), value: s.showProcessTree, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('tree', v))),
-                  SwitchListTile(title: Text(context.loc.wakelocks), value: s.showWakelocks, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('wakelocks', v))),
-                  SwitchListTile(title: Text(context.loc.jobs), value: s.showJobs, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('jobs', v))),
-                  SwitchListTile(title: Text(context.loc.persistence), value: s.showPersistence, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('persistence', v))),
-                  SwitchListTile(title: Text(context.loc.security), value: s.showSecurity, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('security', v))),
-                  SwitchListTile(title: Text(context.loc.network), value: s.showNetwork, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('network', v))),
-                  SwitchListTile(title: Text(context.loc.timeline), value: s.showTimeline, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('timeline', v))),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.loc.processTree), value: s.showProcessTree, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('tree', v))),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.loc.wakelocks), value: s.showWakelocks, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('wakelocks', v))),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.loc.jobs), value: s.showJobs, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('jobs', v))),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.loc.persistence), value: s.showPersistence, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('persistence', v))),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.loc.security), value: s.showSecurity, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('security', v))),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.loc.network), value: s.showNetwork, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('network', v))),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(context.loc.timeline), value: s.showTimeline, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSection('timeline', v))),
                 ],
               );
             },

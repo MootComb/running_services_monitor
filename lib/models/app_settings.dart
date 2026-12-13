@@ -3,12 +3,14 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'app_settings.freezed.dart';
 part 'app_settings.g.dart';
 
+enum AppControlMode { off, top, tab }
+
 @freezed
 abstract class AppSettings with _$AppSettings {
   const factory AppSettings({
     @Default(Duration(seconds: 3)) Duration autoRefreshInterval,
     @Default(false) bool autoRefreshEnabled,
-    @Default(true) bool appControlInDetails,
+    @Default(AppControlMode.tab) AppControlMode appControlMode,
     @Default(true) bool showProcessTree,
     @Default(true) bool showWakelocks,
     @Default(true) bool showJobs,
@@ -16,6 +18,7 @@ abstract class AppSettings with _$AppSettings {
     @Default(true) bool showSecurity,
     @Default(true) bool showNetwork,
     @Default(true) bool showTimeline,
+    @Default(true) bool showConfirmations,
   }) = _AppSettings;
 
   factory AppSettings.fromJson(Map<String, dynamic> json) => _$AppSettingsFromJson(json);

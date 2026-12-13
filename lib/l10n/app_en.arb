@@ -462,12 +462,15 @@
   "security": "Security",
   "network": "Network",
   "timeline": "Timeline",
-  "noEvents": "No events yet",
+  "noEvents": "Nothing here yet",
   "selinux": "SELinux",
   "securityPatch": "Security patch",
   "buildFingerprint": "Build fingerprint",
   "sdkVersion": "SDK version",
   "adbEnabled": "ADB enabled",
-  "appControlTab": "Show App Control tab",
-  "appControlTabHint": "Freeze, disable, uninstall"
+  "appControlTab": "Tab",
+  "appControlTabHint": "Freeze, disable, uninstall",
+  "appControlTop": "Top (inline)",
+  "confirmations": "Confirmations",
+  "showConfirmations": "Show confirmations"
 }

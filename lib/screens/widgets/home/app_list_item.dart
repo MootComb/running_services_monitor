@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:running_services_monitor/bloc/home_bloc/home_bloc.dart';
 import 'package:running_services_monitor/bloc/stop_service_bloc/stop_service_bloc.dart';
+import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
-import 'package:running_services_monitor/l10n/gen/l10n_keys.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/models/service_info.dart';
@@ -74,7 +74,7 @@ class AppListItem extends StatelessWidget {
       trailing: IconButton(
         icon: const Icon(Icons.stop_circle_outlined),
         tooltip: loc.stopAllServices,
-        onPressed: appInfo.isCoreApp || appInfo.pids.isEmpty ? null : () => _confirmStop(context),
+        onPressed: appInfo.isCoreApp || appInfo.pids.isEmpty ? null : () => _stop(context),
       ),
       onTap: () => _onTap(context),
     );
@@ -84,45 +84,47 @@ class AppListItem extends StatelessWidget {
     context.push('/app-details', extra: {'packageName': appInfo.packageName, 'tabIndex': tabIndex});
   }
 
-  Future<void> _confirmStop(BuildContext context) async {
+  Future<void> _stop(BuildContext context) async {
     final loc = context.loc;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(loc.stopAllServicesConfirm),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(appInfo.packageName, style: AppStyles.titleStyle.copyWith(fontWeight: FontWeight.bold)),
-            AppStyles.spacingH8,
-            Text(loc.stopServiceWarning, style: AppStyles.bodyStyle),
+    final showConf = getIt<SettingsBloc>().state.settings.showConfirmations;
+    if (showConf) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(loc.stopAllServicesConfirm),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(appInfo.packageName, style: AppStyles.titleStyle.copyWith(fontWeight: FontWeight.bold)),
+              AppStyles.spacingH8,
+              Text(loc.stopServiceWarning, style: AppStyles.bodyStyle),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(loc.cancel)),
+            FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(loc.stop)),
           ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(loc.cancel)),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(loc.stop)),
-        ],
-      ),
-    );
-    if (confirmed == true && context.mounted) {
-      final bloc = getIt<StopServiceBloc>();
-      bloc.add(StopServiceEvent.stopAllServices(packageName: appInfo.packageName));
-      final done = await bloc.stream.firstWhere(
-        (s) => s.maybeWhen(success: (_, __, ___) => true, error: (_) => true, orElse: () => false),
-        orElse: () => bloc.state,
       );
-      if (!context.mounted) return;
-      done.when(
-        initial: () {},
-        stopping: (_, __) {},
-        success: (packageName, serviceName, pid) {
-          SnackBarHelper.showSuccess(context, loc.allServicesStopped);
-          if (packageName != null) getIt<HomeBloc>().add(HomeEvent.removeApp(packageName));
-        },
-        error: (message) => SnackBarHelper.showError(context, loc.resolve(message)),
-      );
+      if (confirmed != true || !context.mounted) return;
     }
+    final bloc = getIt<StopServiceBloc>();
+    bloc.add(StopServiceEvent.stopAllServices(packageName: appInfo.packageName));
+    final done = await bloc.stream.firstWhere(
+      (s) => s.maybeWhen(success: (_, __, ___) => true, error: (_) => true, orElse: () => false),
+      orElse: () => bloc.state,
+    );
+    if (!context.mounted) return;
+    done.when(
+      initial: () {},
+      stopping: (_, __) {},
+      success: (packageName, serviceName, pid) {
+        SnackBarHelper.showSuccess(context, loc.allServicesStopped);
+        if (packageName != null) getIt<HomeBloc>().add(HomeEvent.removeApp(packageName));
+      },
+      error: (message) => SnackBarHelper.showError(context, loc.resolve(message)),
+    );
   }
 
   String _buildSubtitleText(dynamic loc, int serviceCount, int processCount) {

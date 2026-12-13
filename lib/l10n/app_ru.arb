@@ -431,12 +431,15 @@
   "security": "Безопасность",
   "network": "Сеть",
   "timeline": "Хронология",
-  "noEvents": "Событий пока нет",
+  "noEvents": "Здесь пока пусто",
   "selinux": "SELinux",
   "securityPatch": "Патч безопасности",
   "buildFingerprint": "Отпечаток сборки",
   "sdkVersion": "Версия SDK",
   "adbEnabled": "ADB включён",
-  "appControlTab": "Показывать вкладку App Control",
-  "appControlTabHint": "Заморозка, отключение, удаление"
+  "appControlTab": "Вкладка",
+  "appControlTabHint": "Заморозка, отключение, удаление",
+  "appControlTop": "Сверху",
+  "confirmations": "Подтверждения",
+  "showConfirmations": "Показывать подтверждения"
 }

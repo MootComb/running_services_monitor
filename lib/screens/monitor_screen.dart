@@ -10,43 +10,80 @@ import 'package:running_services_monitor/bloc/wakelock_bloc/wakelock_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
+import 'package:running_services_monitor/core/utils/log_helper.dart';
 import 'package:running_services_monitor/screens/widgets/monitor/monitor_tabs.dart';
 
-class MonitorScreen extends StatelessWidget {
+class MonitorScreen extends StatefulWidget {
   const MonitorScreen({super.key});
 
   @override
+  State<MonitorScreen> createState() => _MonitorScreenState();
+}
+
+class _MonitorScreenState extends State<MonitorScreen> with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 7, vsync: this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reloadAll());
+  }
+
+  void _reloadAll() {
+    logInfo('monitor: reloadAll');
+    getIt<ProcessTreeBloc>().add(const ProcessTreeEvent.load());
+    getIt<WakelockBloc>().add(const WakelockEvent.load());
+    getIt<JobsBloc>().add(const JobsEvent.load());
+    getIt<PersistenceBloc>().add(const PersistenceEvent.load());
+    getIt<SecurityStatusBloc>().add(const SecurityStatusEvent.load());
+    getIt<NetworkBloc>().add(const NetworkEvent.load());
+    getIt<TimelineBloc>().add(const TimelineBlocEvent.load());
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => getIt<ProcessTreeBloc>()..add(const ProcessTreeEvent.load())),
-        BlocProvider(create: (_) => getIt<WakelockBloc>()..add(const WakelockEvent.load())),
-        BlocProvider(create: (_) => getIt<JobsBloc>()..add(const JobsEvent.load())),
-        BlocProvider(create: (_) => getIt<PersistenceBloc>()..add(const PersistenceEvent.load())),
-        BlocProvider(create: (_) => getIt<SecurityStatusBloc>()..add(const SecurityStatusEvent.load())),
-        BlocProvider(create: (_) => getIt<NetworkBloc>()..add(const NetworkEvent.load())),
-        BlocProvider(create: (_) => getIt<TimelineBloc>()..add(const TimelineBlocEvent.load())),
-      ],
-      child: DefaultTabController(
-        length: 7,
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(context.loc.monitor, style: AppStyles.headlineStyle),
-            bottom: const TabBar(
-              isScrollable: true,
-              tabs: [
-                Tab(text: 'Tree'),
-                Tab(text: 'Wakelocks'),
-                Tab(text: 'Jobs'),
-                Tab(text: 'Persistence'),
-                Tab(text: 'Security'),
-                Tab(text: 'Network'),
-                Tab(text: 'Timeline'),
-              ],
-            ),
-          ),
-          body: const MonitorTabs(),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.loc.monitor, style: AppStyles.headlineStyle),
+        bottom: TabBar(
+          controller: _tabController,
+          isScrollable: true,
+          tabs: const [
+            Tab(text: 'Tree'),
+            Tab(text: 'Wakelocks'),
+            Tab(text: 'Jobs'),
+            Tab(text: 'Persistence'),
+            Tab(text: 'Security'),
+            Tab(text: 'Network'),
+            Tab(text: 'Timeline'),
+          ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _reloadAll,
+            tooltip: context.loc.refresh,
+          ),
+        ],
+      ),
+      body: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: getIt<ProcessTreeBloc>()),
+          BlocProvider.value(value: getIt<WakelockBloc>()),
+          BlocProvider.value(value: getIt<JobsBloc>()),
+          BlocProvider.value(value: getIt<PersistenceBloc>()),
+          BlocProvider.value(value: getIt<SecurityStatusBloc>()),
+          BlocProvider.value(value: getIt<NetworkBloc>()),
+          BlocProvider.value(value: getIt<TimelineBloc>()),
+        ],
+        child: MonitorTabs(tabController: _tabController),
       ),
     );
   }

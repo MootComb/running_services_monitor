@@ -15,12 +15,9 @@ import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.da
 import 'widgets/settings/shizuku_permission_dialog.dart';
 import 'widgets/home/home_body.dart';
 import 'package:running_services_monitor/utils/snackbar_helper.dart';
-import 'settings/settings_screen.dart';
-import 'widgets/home/app_logo.dart';
 import 'widgets/home/search_field.dart';
 import 'widgets/common/loading_indicator.dart';
 import 'widgets/home/app_count_tab.dart';
-import 'widgets/common/auto_refresh_timer_button.dart';
 import 'widgets/home/app_filter_sheet.dart';
 import 'widgets/home/autokill_button.dart';
 
@@ -45,7 +42,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     homeBloc = getIt<HomeBloc>();
     homeUiBloc = getIt<HomeUiBloc>();
 
-    // Initialize state from bloc
     _showCoreApps = homeBloc.state.value.showCoreApps;
     _initTabController();
 
@@ -113,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             builder: (context, isSearching) {
               return isSearching
                   ? SearchField(controller: _searchController)
-                  : const AppLogo();
+                  : Text(context.loc.appTitle, style: AppStyles.headlineStyle);
             },
           ),
           bottom: TabBar(
@@ -177,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             IconButton(
               tooltip: context.loc.whitelistBlacklist,
               icon: const Icon(Icons.tune),
-              onPressed: () => AppFilterSheet.show(context, homeBloc.state.value.allApps),
+              onPressed: () => AppFilterSheet.show(context, getIt<HomeBloc>().state.value.allApps),
             ),
             IconButton(
               tooltip: context.loc.monitor,

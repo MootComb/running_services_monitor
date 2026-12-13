@@ -23,6 +23,7 @@ import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/bloc/home_bloc/home_bloc.dart';
 import 'package:running_services_monitor/core/utils/android_settings_helper.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
+import 'package:running_services_monitor/models/app_settings.dart';
 
 enum AppDetailsFilter { services, processes, meminfo, appControl }
 
@@ -45,224 +46,244 @@ class _AppDetailsScreenState extends State<AppDetailsScreen> {
       create: (context) => getIt<StopServiceBloc>(),
       child: BlocProvider(
         create: (context) => getIt<AppControlBloc>(),
-      child: BlocSelector<HomeBloc, HomeState, AppProcessInfo?>(
-        bloc: getIt<HomeBloc>(),
-        selector: (state) => state.value.allApps.firstWhereOrNull((app) => app.packageName == widget.packageId),
-        builder: (context, currentAppInfo) {
-          final loc = context.loc;
-          if (currentAppInfo == null) {
-            return Scaffold(
-              appBar: AppBar(title: Text(loc.appDetails, style: AppStyles.headlineStyle)),
-              body: Center(child: Text(loc.noOutput)),
-            );
-          }
-
-          return BlocListener<StopServiceBloc, StopServiceState>(
-            listener: (context, state) {
-              state.when(
-                initial: () {},
-                stopping: (_, _) {
-                  SnackBarHelper.showLoading(context, loc.loading);
-                },
-                success: (packageName, serviceName, pid) {
-                  final homeBloc = getIt<HomeBloc>();
-                  final message = serviceName != null ? '${loc.serviceStopped}: $serviceName' : loc.allServicesStopped;
-                  SnackBarHelper.showSuccess(context, message);
-
-                  if (packageName != null) {
-                    if (serviceName != null) {
-                      homeBloc.add(HomeEvent.removeService(packageName: packageName, serviceName: serviceName));
-                    } else if (pid != null) {
-                      homeBloc.add(HomeEvent.removeByPid(packageName: packageName, pid: pid));
-                    } else {
-                      homeBloc.add(HomeEvent.removeApp(packageName));
-                      context.pop();
-                    }
-                  }
-                },
-                error: (message) {
-                  SnackBarHelper.showError(context, '${loc.stopServiceError}: ${context.loc.resolve(message)}', actionLabel: loc.ok);
-                },
+        child: BlocSelector<HomeBloc, HomeState, AppProcessInfo?>(
+          bloc: getIt<HomeBloc>(),
+          selector: (state) => state.value.allApps.firstWhereOrNull((app) => app.packageName == widget.packageId),
+          builder: (context, currentAppInfo) {
+            final loc = context.loc;
+            if (currentAppInfo == null) {
+              return Scaffold(
+                appBar: AppBar(title: Text(loc.appDetails, style: AppStyles.headlineStyle)),
+                body: Center(child: Text(loc.noOutput)),
               );
-            },
-            child: Scaffold(
-              extendBody: true,
-              appBar: AppBar(
-                title: Text(loc.appDetails, style: AppStyles.headlineStyle),
-                actions: [
-                  IconButton(
-                    icon: AppStyles.playIcon,
-                    tooltip: loc.commands,
-                    onPressed: () => UsefulCommandsBottomSheet.show(context, currentAppInfo.packageName, appInfo: currentAppInfo),
-                  ),
-                  IconButton(
-                    icon: AppStyles.infoIcon,
-                    tooltip: loc.appInfoTooltip,
-                    onPressed: () {
-                      AndroidSettingsHelper.openAppInfo(currentAppInfo.packageName);
-                    },
-                  ),
-                ],
-              ),
-              body: ExpressiveRefreshIndicator.contained(
-                onRefresh: () async {
-                  final homeBloc = getIt<HomeBloc>();
-                  homeBloc.add(const HomeEvent.loadData(silent: true, notify: true));
-                  await Future.delayed(const Duration(milliseconds: 100));
-                  await homeBloc.stream.first;
-                },
-                child: CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: EdgeInsets.only(left: 15.0, right: 15.0, top: 24.0, bottom: 5.0),
-                      sliver: SliverList(
-                        delegate: SliverChildListDelegate([
-                          AppHeader(appInfo: currentAppInfo, tabIndex: widget.tabIndex),
-                          AppStyles.spacingH16,
-                          StateBadges(appInfo: currentAppInfo),
-                          AppStyles.spacingH16,
-                          AppDetailsDescription(),
-                          SizedBox(height: 24),
-                          const Divider(),
-                        ]),
-                      ),
+            }
+
+            return BlocListener<StopServiceBloc, StopServiceState>(
+              listener: (context, state) {
+                state.when(
+                  initial: () {},
+                  stopping: (_, __) {
+                    SnackBarHelper.showLoading(context, loc.loading);
+                  },
+                  success: (packageName, serviceName, pid) {
+                    final homeBloc = getIt<HomeBloc>();
+                    final message = serviceName != null ? '${loc.serviceStopped}: $serviceName' : loc.allServicesStopped;
+                    SnackBarHelper.showSuccess(context, message);
+
+                    if (packageName != null) {
+                      if (serviceName != null) {
+                        homeBloc.add(HomeEvent.removeService(packageName: packageName, serviceName: serviceName));
+                      } else if (pid != null) {
+                        homeBloc.add(HomeEvent.removeByPid(packageName: packageName, pid: pid));
+                      } else {
+                        homeBloc.add(HomeEvent.removeApp(packageName));
+                        context.pop();
+                      }
+                    }
+                  },
+                  error: (message) {
+                    SnackBarHelper.showError(context, '${loc.stopServiceError}: ${context.loc.resolve(message)}', actionLabel: loc.ok);
+                  },
+                );
+              },
+              child: Scaffold(
+                extendBody: true,
+                appBar: AppBar(
+                  title: Text(loc.appDetails, style: AppStyles.headlineStyle),
+                  actions: [
+                    IconButton(
+                      icon: AppStyles.playIcon,
+                      tooltip: loc.commands,
+                      onPressed: () => UsefulCommandsBottomSheet.show(context, currentAppInfo.packageName, appInfo: currentAppInfo),
                     ),
-                    SliverToBoxAdapter(
-                      child: Builder(
-                        builder: (context) {
-                          if (currentAppInfo.isCoreApp && selectedFilter == AppDetailsFilter.services) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              if (mounted) setState(() => selectedFilter = AppDetailsFilter.processes);
-                            });
-                          }
-                          return BlocSelector<SettingsBloc, SettingsState, bool>(
-                            bloc: getIt<SettingsBloc>(),
-                            selector: (s) => s.settings.appControlInDetails,
-                            builder: (context, showAppControl) {
-                              if (!showAppControl && selectedFilter == AppDetailsFilter.appControl) {
-                                WidgetsBinding.instance.addPostFrameCallback((_) {
-                                  if (mounted) setState(() => selectedFilter = AppDetailsFilter.services);
-                                });
-                              }
-                              return AppDetailsFilterChips(
-                                appInfo: currentAppInfo,
-                                selectedFilter: selectedFilter,
-                                onFilterChanged: (filter) => setState(() => selectedFilter = filter),
-                                showAppControl: showAppControl,
-                              );
-                            },
+                    IconButton(
+                      icon: AppStyles.infoIcon,
+                      tooltip: loc.appInfoTooltip,
+                      onPressed: () {
+                        AndroidSettingsHelper.openAppInfo(currentAppInfo.packageName);
+                      },
+                    ),
+                  ],
+                ),
+                body: ExpressiveRefreshIndicator.contained(
+                  onRefresh: () async {
+                    final homeBloc = getIt<HomeBloc>();
+                    homeBloc.add(const HomeEvent.loadData(silent: true, notify: true));
+                    await Future.delayed(const Duration(milliseconds: 100));
+                    await homeBloc.stream.first;
+                  },
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: EdgeInsets.only(left: 15.0, right: 15.0, top: 24.0, bottom: 5.0),
+                        sliver: SliverList(
+                          delegate: SliverChildListDelegate([
+                            AppHeader(appInfo: currentAppInfo, tabIndex: widget.tabIndex),
+                            AppStyles.spacingH16,
+                            StateBadges(appInfo: currentAppInfo),
+                            AppStyles.spacingH16,
+                            AppDetailsDescription(),
+                            SizedBox(height: 24),
+                            const Divider(),
+                          ]),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Builder(
+                          builder: (context) {
+                            if (currentAppInfo.isCoreApp && selectedFilter == AppDetailsFilter.services) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted) setState(() => selectedFilter = AppDetailsFilter.processes);
+                              });
+                            }
+                            return BlocSelector<SettingsBloc, SettingsState, AppControlMode>(
+                              bloc: getIt<SettingsBloc>(),
+                              selector: (s) => s.settings.appControlMode,
+                              builder: (context, mode) {
+                                final showTab = mode == AppControlMode.tab;
+                                if (!showTab && selectedFilter == AppDetailsFilter.appControl) {
+                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                    if (mounted) setState(() => selectedFilter = AppDetailsFilter.services);
+                                  });
+                                }
+                                return AppDetailsFilterChips(
+                                  appInfo: currentAppInfo,
+                                  selectedFilter: selectedFilter,
+                                  onFilterChanged: (filter) => setState(() => selectedFilter = filter),
+                                  showAppControl: showTab,
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      BlocSelector<SettingsBloc, SettingsState, AppControlMode>(
+                        bloc: getIt<SettingsBloc>(),
+                        selector: (s) => s.settings.appControlMode,
+                        builder: (context, mode) {
+                          if (mode != AppControlMode.top) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                          return SliverPadding(
+                            padding: AppStyles.listPadding,
+                            sliver: SliverToBoxAdapter(child: AppControlActions(packageName: currentAppInfo.packageName)),
                           );
                         },
                       ),
-                    ),
-                    if (selectedFilter == AppDetailsFilter.services) ...[
-                      if (currentAppInfo.services.isEmpty)
-                        SliverPadding(
-                          padding: AppStyles.listPadding,
-                          sliver: SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 24),
-                              child: Center(
-                                child: Text(
-                                  loc.noServicesFound,
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      else
-                        ServiceList(services: currentAppInfo.services),
-                    ] else if (selectedFilter == AppDetailsFilter.meminfo) ...[
-                      SliverPadding(
-                        padding: AppStyles.listPadding,
-                        sliver: SliverToBoxAdapter(child: MemInfoDetailsWidget(packageName: currentAppInfo.packageName)),
-                      ),
-                    ] else if (selectedFilter == AppDetailsFilter.appControl) ...[
-                      SliverPadding(
-                        padding: AppStyles.listPadding,
-                        sliver: SliverToBoxAdapter(child: AppControlActions(packageName: currentAppInfo.packageName)),
-                      ),
-                    ] else ...[
-                      if (currentAppInfo.processes.isEmpty)
-                        SliverPadding(
-                          padding: AppStyles.listPadding,
-                          sliver: SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 24),
-                              child: Center(
-                                child: Text(
-                                  loc.noProcessesFound,
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      else
-                        ProcessList(processes: currentAppInfo.processes, packageName: currentAppInfo.packageName),
-                    ],
-                  ],
-                ),
-              ),
-              floatingActionButton: currentAppInfo.isCoreApp || currentAppInfo.pids.isEmpty
-                  ? null
-                  : FloatingActionButton.extended(
-                      onPressed: () async {
-                        final confirmed = await showDialog<bool>(
-                          context: context,
-                          builder: (dialogContext) => AlertDialog(
-                            title: Text(loc.stopAllServicesConfirm, style: TextStyle(fontSize: 18)),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(currentAppInfo.packageName, style: AppStyles.titleStyle.copyWith(fontWeight: FontWeight.bold)),
-                                AppStyles.spacingH8,
-                                Text(loc.stopServiceWarning, style: AppStyles.bodyStyle),
-                                if (currentAppInfo.isSystemApp ?? false) ...[
-                                  SizedBox(height: 12),
-                                  Container(
-                                    padding: EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: Colors.red[900]?.withValues(alpha: 0.3),
-                                      border: Border.all(color: Colors.red, width: 2),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      loc.systemAppWarning,
-                                      style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.bold, fontSize: 13),
-                                    ),
+                      if (selectedFilter == AppDetailsFilter.services) ...[
+                        if (currentAppInfo.services.isEmpty)
+                          SliverPadding(
+                            padding: AppStyles.listPadding,
+                            sliver: SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 24),
+                                child: Center(
+                                  child: Text(
+                                    loc.noServicesFound,
+                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                                   ),
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          ServiceList(services: currentAppInfo.services),
+                      ] else if (selectedFilter == AppDetailsFilter.meminfo) ...[
+                        SliverPadding(
+                          padding: AppStyles.listPadding,
+                          sliver: SliverToBoxAdapter(child: MemInfoDetailsWidget(packageName: currentAppInfo.packageName)),
+                        ),
+                      ] else if (selectedFilter == AppDetailsFilter.appControl) ...[
+                        SliverPadding(
+                          padding: AppStyles.listPadding,
+                          sliver: SliverToBoxAdapter(child: AppControlActions(packageName: currentAppInfo.packageName)),
+                        ),
+                      ] else ...[
+                        if (currentAppInfo.processes.isEmpty)
+                          SliverPadding(
+                            padding: AppStyles.listPadding,
+                            sliver: SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 24),
+                                child: Center(
+                                  child: Text(
+                                    loc.noProcessesFound,
+                                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          ProcessList(processes: currentAppInfo.processes, packageName: currentAppInfo.packageName),
+                      ],
+                    ],
+                  ),
+                ),
+                floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+                floatingActionButton: currentAppInfo.isCoreApp || currentAppInfo.pids.isEmpty
+                    ? null
+                    : FloatingActionButton.extended(
+                        onPressed: () async {
+                          final showConf = getIt<SettingsBloc>().state.settings.showConfirmations;
+                          if (!showConf) {
+                            if (context.mounted) {
+                              context.read<StopServiceBloc>().add(StopServiceEvent.stopAllServices(packageName: currentAppInfo.packageName));
+                            }
+                            return;
+                          }
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: Text(loc.stopAllServicesConfirm, style: TextStyle(fontSize: 18)),
+                              content: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(currentAppInfo.packageName, style: AppStyles.titleStyle.copyWith(fontWeight: FontWeight.bold)),
+                                  AppStyles.spacingH8,
+                                  Text(loc.stopServiceWarning, style: AppStyles.bodyStyle),
+                                  if (currentAppInfo.isSystemApp ?? false) ...[
+                                    SizedBox(height: 12),
+                                    Container(
+                                      padding: EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.red[900]?.withValues(alpha: 0.3),
+                                        border: Border.all(color: Colors.red, width: 2),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        loc.systemAppWarning,
+                                        style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.bold, fontSize: 13),
+                                      ),
+                                    ),
+                                  ],
                                 ],
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                                  child: Text(loc.cancel, style: AppStyles.bodyStyle),
+                                ),
+                                FilledButton(
+                                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                                  child: Text(loc.stop, style: AppStyles.bodyStyle),
+                                ),
                               ],
                             ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(dialogContext).pop(false),
-                                child: Text(loc.cancel, style: AppStyles.bodyStyle),
-                              ),
-                              FilledButton(
-                                onPressed: () => Navigator.of(dialogContext).pop(true),
-                                child: Text(loc.stop, style: AppStyles.bodyStyle),
-                              ),
-                            ],
-                          ),
-                        );
+                          );
 
-                        if (confirmed == true) {
-                          if (context.mounted) {
-                            context.read<StopServiceBloc>().add(StopServiceEvent.stopAllServices(packageName: currentAppInfo.packageName));
+                          if (confirmed == true) {
+                            if (context.mounted) {
+                              context.read<StopServiceBloc>().add(StopServiceEvent.stopAllServices(packageName: currentAppInfo.packageName));
+                            }
                           }
-                        }
-                      },
-                      icon: AppStyles.stopIcon,
-                      label: Text(loc.stopAllServices, style: AppStyles.bodyStyle),
-                    ),
-            ),
-          );
-        },
-      ),
+                        },
+                        icon: AppStyles.stopIcon,
+                        label: Text(loc.stopAllServices, style: AppStyles.bodyStyle),
+                      ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
