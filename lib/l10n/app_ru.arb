@@ -444,5 +444,15 @@
   "showConfirmations": "Показывать подтверждения",
   "diagnostics": "Диагностика",
   "diagnosticsRun": "Запустить диагностику",
-  "diagnosticsHint": "Нажмите Запустить"
+  "diagnosticsHint": "Нажмите Запустить",
+  "uninstallKeepData": "Удалить (данные сохранить)",
+  "permissions": "Разрешения",
+  "grantPermission": "Выдать",
+  "revokePermission": "Отозвать",
+  "specialAccess": "Особый доступ",
+  "allow": "Разрешить",
+  "ignore": "Игнорировать",
+  "deny": "Запретить",
+  "periodicAutokill": "Периодический авто-стоп",
+  "periodicAutokillInterval": "Интервал (мин)"
 }

@@ -475,5 +475,15 @@
   "showConfirmations": "Show confirmations",
   "diagnostics": "Diagnostics",
   "diagnosticsRun": "Run diagnostics",
-  "diagnosticsHint": "Tap Run to collect outputs"
+  "diagnosticsHint": "Tap Run to collect outputs",
+  "uninstallKeepData": "Uninstall (keep data)",
+  "permissions": "Permissions",
+  "grantPermission": "Grant",
+  "revokePermission": "Revoke",
+  "specialAccess": "Special access",
+  "allow": "Allow",
+  "ignore": "Ignore",
+  "deny": "Deny",
+  "periodicAutokill": "Periodic autokill",
+  "periodicAutokillInterval": "Interval (minutes)"
 }
