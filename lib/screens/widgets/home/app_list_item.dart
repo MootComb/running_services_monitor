@@ -9,7 +9,6 @@ import 'package:running_services_monitor/core/dependency_injection/dependency_in
 import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/models/service_info.dart';
 import 'package:running_services_monitor/utils/format_utils.dart';
-import 'package:running_services_monitor/utils/loc_resolver.dart';
 import 'package:running_services_monitor/utils/snackbar_helper.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import '../common/app_icon.dart';

@@ -12,7 +12,6 @@ import 'package:running_services_monitor/bloc/app_filter_bloc/app_filter_bloc.da
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/utils/snackbar_helper.dart';
-import 'package:running_services_monitor/utils/loc_resolver.dart';
 import 'widgets/settings/shizuku_permission_dialog.dart';
 import 'widgets/home/home_body.dart';
 import 'widgets/home/search_field.dart';
