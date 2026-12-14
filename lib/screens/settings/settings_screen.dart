@@ -131,8 +131,6 @@ class SettingsScreen extends StatelessWidget {
           const ToolbarSettingsSection(),
           AppStyles.spacingH24,
             ),
-          ),
-
           _section(context, context.loc.diagnostics),
           BlocBuilder<SettingsBloc, SettingsState>(
             bloc: getIt<SettingsBloc>(),
