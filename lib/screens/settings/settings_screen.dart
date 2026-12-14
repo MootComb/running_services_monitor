@@ -119,8 +119,6 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           AppStyles.spacingH24,
-          AppStyles.spacingH24,
-          AppStyles.spacingH24,
           _section(context, 'Behavior'),
           const BehaviorSettingsSection(),
           AppStyles.spacingH24,
@@ -128,8 +126,6 @@ class SettingsScreen extends StatelessWidget {
           AppStyles.spacingH24,
           const PeriodicAutokillSection(),
           AppStyles.spacingH24,
-          AppStyles.spacingH24,
-
           _section(context, context.loc.diagnostics),
           ListTile(
             contentPadding: EdgeInsets.zero,

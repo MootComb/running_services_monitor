@@ -26,8 +26,8 @@ class PeriodicAutokillSection extends StatelessWidget {
             AppStyles.spacingH8,
             SegmentedButton<AutokillMode>(
               segments: [
-                ButtonSegment(value: AutokillMode.blacklist, label: Text('Blacklist')),
-                ButtonSegment(value: AutokillMode.allExceptWhitelist, label: Text('Not whitelist')),
+                ButtonSegment(value: AutokillMode.blacklist, label: Text(context.loc.blacklist)),
+                ButtonSegment(value: AutokillMode.allExceptWhitelist, label: Text(context.loc.allExceptWhitelist)),
               ],
               selected: {data.mode},
               onSelectionChanged: (s) => getIt<SettingsBloc>().add(SettingsEvent.setAutokillMode(s.first)),
