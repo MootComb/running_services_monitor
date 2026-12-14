@@ -61,12 +61,12 @@ class SettingsBloc extends HydratedBloc<SettingsEvent, SettingsState> {
 
   Future<void> _onSetPeriodicAutokillEnabled(_SetPeriodicAutokillEnabled event, Emitter<SettingsState> emit) async {
     emit(state.copyWith(settings: state.settings.copyWith(periodicAutokillEnabled: event.value)));
-    await AutokillChannel.configurePeriodic(event.value, (state.settings.periodicAutokillIntervalSeconds / 60).ceil());
+    await AutokillChannel.configurePeriodic(event.value, ((state.settings.periodicAutokillInterval.inSeconds / 60).ceil()).clamp(1, 24 * 60));
   }
 
   Future<void> _onSetPeriodicAutokillInterval(_SetPeriodicAutokillInterval event, Emitter<SettingsState> emit) async {
-    emit(state.copyWith(settings: state.settings.copyWith(periodicAutokillIntervalSeconds: event.seconds)));
-    await AutokillChannel.configurePeriodic(state.settings.periodicAutokillEnabled, (event.seconds / 60).ceil());
+    emit(state.copyWith(settings: state.settings.copyWith(periodicAutokillInterval: event.value)));
+    await AutokillChannel.configurePeriodic(state.settings.periodicAutokillEnabled, ((event.value.inSeconds / 60).ceil()).clamp(1, 24 * 60));
   }
 
 

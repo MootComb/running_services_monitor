@@ -125,12 +125,7 @@ class SettingsScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagnosticsScreen())),
           ),
           AppStyles.spacingH24,
-          AppStyles.spacingH24,
-          const BehaviorSettingsSection(),
-          AppStyles.spacingH24,
-          const ToolbarSettingsSection(),
-          AppStyles.spacingH24,
-          _section(context, context.loc.diagnostics),
+          _section(context, 'Display'),
           BlocBuilder<SettingsBloc, SettingsState>(
             bloc: getIt<SettingsBloc>(),
             builder: (context, state) {
@@ -144,6 +139,12 @@ class SettingsScreen extends StatelessWidget {
               );
             },
           ),
+          AppStyles.spacingH24,
+          const BehaviorSettingsSection(),
+          AppStyles.spacingH24,
+          const ToolbarSettingsSection(),
+          AppStyles.spacingH24,
+          const PeriodicAutokillSection(),
           AppStyles.spacingH24,
           _section(context, 'Autokill mode'),
           BlocSelector<SettingsBloc, SettingsState, AutokillMode>(
@@ -161,8 +162,6 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-          AppStyles.spacingH24,
-          const PeriodicAutokillSection(),
           AppStyles.spacingH24,
           _section(context, context.loc.about),
           BlocBuilder<AboutBloc, AboutState>(
@@ -220,12 +219,12 @@ class SettingsScreen extends StatelessWidget {
   }
 
   String _formatDuration(Duration d) {
-    if (d.inSeconds == 0) return '${d.inMilliseconds} ms';
+    if (d.inMilliseconds % 1000 == 0) return '${d.inSeconds} s';
     return '${(d.inMilliseconds / 1000).toStringAsFixed(3)} s';
   }
 
   Future<void> _editInterval(BuildContext context, Duration current) async {
-    final ctrl = TextEditingController(text: (current.inMilliseconds / 1000).toStringAsFixed(3));
+    final ctrl = TextEditingController(text: (current.inMilliseconds / 1000).toString());
     final result = await showDialog<Duration?>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -233,7 +232,7 @@ class SettingsScreen extends StatelessWidget {
         content: TextField(
           controller: ctrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: 'Value (s)'),
+          decoration: const InputDecoration(labelText: 'Value (s)'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.loc.cancel)),

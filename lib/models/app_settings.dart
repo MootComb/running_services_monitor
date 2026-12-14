@@ -28,7 +28,7 @@ abstract class AppSettings with _$AppSettings {
     @Default(['search', 'refresh', 'autokill', 'filter', 'monitor', 'settings']) List<String> toolbarActions,
     @Default([]) List<String> toolbarHidden,
     @Default(false) bool periodicAutokillEnabled,
-    @Default(30) int periodicAutokillIntervalSeconds,
+    @Default(Duration(minutes: 1)) Duration periodicAutokillInterval,
   }) = _AppSettings;
 
   factory AppSettings.fromJson(Map<String, dynamic> json) => _$AppSettingsFromJson(json);

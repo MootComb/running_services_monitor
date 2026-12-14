@@ -21,7 +21,7 @@ _$AppSettingsImpl _$$AppSettingsImplFromJson(Map<String, dynamic> json) => _$App
   toolbarActions: (json['toolbarActions'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const ['search', 'refresh', 'autokill', 'filter', 'monitor', 'settings'],
   toolbarHidden: (json['toolbarHidden'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
   periodicAutokillEnabled: json['periodicAutokillEnabled'] as bool? ?? false,
-  periodicAutokillIntervalSeconds: (json['periodicAutokillIntervalSeconds'] as num?)?.toInt() ?? 30,
+  periodicAutokillInterval: Duration(milliseconds: (json['periodicAutokillInterval'] as num?)?.toInt() ?? 60000),
 );
 
 Map<String, dynamic> _$$AppSettingsImplToJson(_$AppSettingsImpl instance) => <String, dynamic>{
@@ -43,7 +43,7 @@ Map<String, dynamic> _$$AppSettingsImplToJson(_$AppSettingsImpl instance) => <St
   'toolbarActions': instance.toolbarActions,
   'toolbarHidden': instance.toolbarHidden,
   'periodicAutokillEnabled': instance.periodicAutokillEnabled,
-  'periodicAutokillIntervalSeconds': instance.periodicAutokillIntervalSeconds,
+  'periodicAutokillInterval': instance.periodicAutokillInterval.inMilliseconds,
 };
 
 const _$AppControlModeEnumMap = {

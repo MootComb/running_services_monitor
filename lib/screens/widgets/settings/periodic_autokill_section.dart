@@ -8,11 +8,11 @@ class PeriodicAutokillSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<SettingsBloc, SettingsState, ({bool enabled, int seconds})>(
+    return BlocSelector<SettingsBloc, SettingsState, ({bool enabled, Duration interval})>(
       bloc: getIt<SettingsBloc>(),
       selector: (state) => (
         enabled: state.settings.periodicAutokillEnabled,
-        seconds: state.settings.periodicAutokillIntervalSeconds,
+        interval: state.settings.periodicAutokillInterval,
       ),
       builder: (context, data) {
         return Column(
@@ -27,10 +27,10 @@ class PeriodicAutokillSection extends StatelessWidget {
             if (data.enabled)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Interval (seconds)'),
-                subtitle: Text(_formatSeconds(data.seconds)),
+                title: const Text('Interval (minutes)'),
+                subtitle: Text(_formatInterval(data.interval)),
                 trailing: const Icon(Icons.edit),
-                onTap: () => _editInterval(context, data.seconds),
+                onTap: () => _editInterval(context, data.interval),
               ),
           ],
         );
@@ -38,32 +38,30 @@ class PeriodicAutokillSection extends StatelessWidget {
     );
   }
 
-  String _formatSeconds(int totalSeconds) {
-    final d = Duration(seconds: totalSeconds);
-    if (d.inHours > 0) return '${d.inHours}h ${d.inMinutes % 60}m';
-    if (d.inMinutes > 0) return '${d.inMinutes}m ${d.inSeconds % 60}s';
-    if (d.inSeconds > 0) return '${d.inSeconds}s';
-    return '${totalSeconds}s';
+  String _formatInterval(Duration d) {
+    final minutes = d.inMilliseconds / 60000.0;
+    if (minutes == minutes.roundToDouble()) return '${minutes.toInt()} min';
+    return '${minutes.toStringAsFixed(4)} min';
   }
 
-  Future<void> _editInterval(BuildContext context, int currentSeconds) async {
-    final ctrl = TextEditingController(text: currentSeconds.toString());
-    final result = await showDialog<int?>(
+  Future<void> _editInterval(BuildContext context, Duration current) async {
+    final ctrl = TextEditingController(text: (current.inMilliseconds / 60000.0).toString());
+    final result = await showDialog<Duration?>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Interval (seconds)'),
+        title: const Text('Interval (minutes)'),
         content: TextField(
           controller: ctrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Seconds (e.g. 0.001)'),
+          decoration: const InputDecoration(labelText: 'Interval (minutes)'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           FilledButton(
             onPressed: () {
               final v = double.tryParse(ctrl.text.replaceAll(',', '.')) ?? 0;
-              final ms = (v * 1000).round();
-              Navigator.pop(ctx, ms > 0 ? (ms / 1000).ceil() : 60);
+              final ms = (v * 60000).round();
+              Navigator.pop(ctx, Duration(milliseconds: ms > 0 ? ms : 60000));
             },
             child: const Text('OK'),
           ),
