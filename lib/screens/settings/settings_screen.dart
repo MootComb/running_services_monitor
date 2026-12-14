@@ -57,13 +57,14 @@ class SettingsScreen extends StatelessWidget {
                     value: s.autoRefreshEnabled,
                     onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setAutoRefreshEnabled(v)),
                   ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.loc.interval),
-                    subtitle: Text(_formatDuration(s.autoRefreshInterval)),
-                    trailing: const Icon(Icons.edit),
-                    onTap: () => _editInterval(context, s.autoRefreshInterval),
-                  ),
+                  if (s.autoRefreshEnabled)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(context.loc.interval),
+                      subtitle: Text(_formatDuration(s.autoRefreshInterval)),
+                      trailing: const Icon(Icons.edit),
+                      onTap: () => _editInterval(context, s.autoRefreshInterval),
+                    ),
                 ],
               );
             },
@@ -125,43 +126,14 @@ class SettingsScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagnosticsScreen())),
           ),
           AppStyles.spacingH24,
-          _section(context, 'Display'),
-          BlocBuilder<SettingsBloc, SettingsState>(
-            bloc: getIt<SettingsBloc>(),
-            builder: (context, state) {
-              final s = state.settings;
-              return Column(
-                children: [
-                  SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Show snackbar notifications'), value: s.showSnackBars, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSnackBars(v))),
-                  SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Show device memory section'), value: s.showDeviceMemory, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowDeviceMemory(v))),
-                  SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Always show filtered apps'), value: s.alwaysShowFiltered, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setAlwaysShowFiltered(v))),
-                ],
-              );
-            },
-          ),
           AppStyles.spacingH24,
+          _section(context, 'Behavior'),
           const BehaviorSettingsSection(),
           AppStyles.spacingH24,
           const ToolbarSettingsSection(),
           AppStyles.spacingH24,
           const PeriodicAutokillSection(),
           AppStyles.spacingH24,
-          _section(context, 'Autokill mode'),
-          BlocSelector<SettingsBloc, SettingsState, AutokillMode>(
-            bloc: getIt<SettingsBloc>(),
-            selector: (s) => s.settings.autokillMode,
-            builder: (context, mode) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: SegmentedButton<AutokillMode>(
-                segments: const [
-                  ButtonSegment(value: AutokillMode.blacklist, label: Text('Blacklist')),
-                  ButtonSegment(value: AutokillMode.allExceptWhitelist, label: Text('Not whitelist')),
-                ],
-                selected: {mode},
-                onSelectionChanged: (s) => getIt<SettingsBloc>().add(SettingsEvent.setAutokillMode(s.first)),
-              ),
-            ),
-          ),
           AppStyles.spacingH24,
           _section(context, context.loc.about),
           BlocBuilder<AboutBloc, AboutState>(
