@@ -119,12 +119,6 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           AppStyles.spacingH24,
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.loc.diagnostics),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagnosticsScreen())),
-          ),
           AppStyles.spacingH24,
           AppStyles.spacingH24,
           _section(context, 'Behavior'),
@@ -134,6 +128,15 @@ class SettingsScreen extends StatelessWidget {
           AppStyles.spacingH24,
           const PeriodicAutokillSection(),
           AppStyles.spacingH24,
+          AppStyles.spacingH24,
+
+          _section(context, context.loc.diagnostics),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.loc.diagnostics),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiagnosticsScreen())),
+          ),
           AppStyles.spacingH24,
           _section(context, context.loc.about),
           BlocBuilder<AboutBloc, AboutState>(

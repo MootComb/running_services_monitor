@@ -10,13 +10,12 @@ class BehaviorSettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocSelector<SettingsBloc, SettingsState, ({bool snackBars, bool deviceMemory, bool alwaysShowFiltered, AutokillMode autokillMode})>(
+    return BlocSelector<SettingsBloc, SettingsState, ({bool snackBars, bool deviceMemory, bool alwaysShowFiltered})>(
       bloc: getIt<SettingsBloc>(),
       selector: (state) => (
         snackBars: state.settings.showSnackBars,
         deviceMemory: state.settings.showDeviceMemory,
         alwaysShowFiltered: state.settings.alwaysShowFiltered,
-        autokillMode: state.settings.autokillMode,
       ),
       builder: (context, data) {
         return Column(
@@ -39,18 +38,6 @@ class BehaviorSettingsSection extends StatelessWidget {
               title: Text(context.loc.alwaysShowFiltered),
               value: data.alwaysShowFiltered,
               onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setAlwaysShowFiltered(v)),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(context.loc.autokillMode),
-              subtitle: SegmentedButton<AutokillMode>(
-                segments: [
-                  ButtonSegment(value: AutokillMode.blacklist, label: Text(context.loc.blacklist)),
-                  ButtonSegment(value: AutokillMode.allExceptWhitelist, label: Text(context.loc.allExceptWhitelist)),
-                ],
-                selected: {data.autokillMode},
-                onSelectionChanged: (s) => getIt<SettingsBloc>().add(SettingsEvent.setAutokillMode(s.first)),
-              ),
             ),
           ],
         );
