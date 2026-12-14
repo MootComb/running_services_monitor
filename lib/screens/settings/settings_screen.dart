@@ -130,32 +130,24 @@ class SettingsScreen extends StatelessWidget {
           AppStyles.spacingH24,
           const ToolbarSettingsSection(),
           AppStyles.spacingH24,
-          const PeriodicAutokillSection(),
-
-          _section(context, 'Notifications'),
-          BlocSelector<SettingsBloc, SettingsState, bool>(
-            bloc: getIt<SettingsBloc>(),
-            selector: (s) => s.settings.showSnackBars,
-            builder: (context, enabled) => SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Show snackbar notifications'),
-              value: enabled,
-              onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSnackBars(v)),
             ),
           ),
 
-          _section(context, 'Device memory'),
-          BlocSelector<SettingsBloc, SettingsState, bool>(
+          _section(context, context.loc.diagnostics),
+          BlocBuilder<SettingsBloc, SettingsState>(
             bloc: getIt<SettingsBloc>(),
-            selector: (s) => s.settings.showDeviceMemory,
-            builder: (context, enabled) => SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Show device memory section'),
-              value: enabled,
-              onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowDeviceMemory(v)),
-            ),
+            builder: (context, state) {
+              final s = state.settings;
+              return Column(
+                children: [
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Show snackbar notifications'), value: s.showSnackBars, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowSnackBars(v))),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Show device memory section'), value: s.showDeviceMemory, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setShowDeviceMemory(v))),
+                  SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Always show filtered apps'), value: s.alwaysShowFiltered, onChanged: (v) => getIt<SettingsBloc>().add(SettingsEvent.setAlwaysShowFiltered(v))),
+                ],
+              );
+            },
           ),
-
+          AppStyles.spacingH24,
           _section(context, 'Autokill mode'),
           BlocSelector<SettingsBloc, SettingsState, AutokillMode>(
             bloc: getIt<SettingsBloc>(),
@@ -172,6 +164,9 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
+          AppStyles.spacingH24,
+          const PeriodicAutokillSection(),
+          AppStyles.spacingH24,
           _section(context, context.loc.about),
           BlocBuilder<AboutBloc, AboutState>(
             bloc: getIt<AboutBloc>()..add(const AboutEvent.started()),
@@ -228,45 +223,27 @@ class SettingsScreen extends StatelessWidget {
   }
 
   String _formatDuration(Duration d) {
-    if (d.inMilliseconds < 1000) return '${d.inMilliseconds} ms';
-    return '${d.inSeconds} s';
+    if (d.inSeconds == 0) return '${d.inMilliseconds} ms';
+    return '${(d.inMilliseconds / 1000).toStringAsFixed(3)} s';
   }
 
   Future<void> _editInterval(BuildContext context, Duration current) async {
-    final ctrl = TextEditingController(text: current.inMilliseconds.toString());
-    final unit = ValueNotifier<String>(current.inMilliseconds % 1000 == 0 ? 's' : 'ms');
+    final ctrl = TextEditingController(text: (current.inMilliseconds / 1000).toStringAsFixed(3));
     final result = await showDialog<Duration?>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(context.loc.interval),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: ctrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: context.loc.value),
-            ),
-            AppStyles.spacingH8,
-            ValueListenableBuilder<String>(
-              valueListenable: unit,
-              builder: (context, u, _) => SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'ms', label: Text('ms')),
-                  ButtonSegment(value: 's', label: Text('s')),
-                ],
-                selected: {u},
-                onSelectionChanged: (v) => unit.value = v.first,
-              ),
-            ),
-          ],
+        content: TextField(
+          controller: ctrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(labelText: 'Value (s)'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.loc.cancel)),
           FilledButton(
             onPressed: () {
-              final v = int.tryParse(ctrl.text) ?? 0;
-              final ms = unit.value == 's' ? v * 1000 : v;
+              final v = double.tryParse(ctrl.text.replaceAll(',', '.')) ?? 0;
+              final ms = (v * 1000).round();
               Navigator.pop(ctx, Duration(milliseconds: ms > 0 ? ms : 3000));
             },
             child: Text(context.loc.ok),

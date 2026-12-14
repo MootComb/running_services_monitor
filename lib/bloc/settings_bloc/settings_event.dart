@@ -8,7 +8,7 @@ sealed class SettingsEvent with _$SettingsEvent {
   const factory SettingsEvent.setShowConfirmations(bool value) = _SetShowConfirmations;
   const factory SettingsEvent.setShowSection(String section, bool value) = _SetShowSection;
   const factory SettingsEvent.setPeriodicAutokillEnabled(bool value) = _SetPeriodicAutokillEnabled;
-  const factory SettingsEvent.setPeriodicAutokillInterval(int minutes) = _SetPeriodicAutokillInterval;
+  const factory SettingsEvent.setPeriodicAutokillInterval(int seconds) = _SetPeriodicAutokillInterval;
   const factory SettingsEvent.setShowSnackBars(bool value) = _SetShowSnackBars;
   const factory SettingsEvent.setShowDeviceMemory(bool value) = _SetShowDeviceMemory;
   const factory SettingsEvent.setAlwaysShowFiltered(bool value) = _SetAlwaysShowFiltered;
