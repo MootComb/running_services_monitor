@@ -4,6 +4,7 @@ import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
 import 'package:running_services_monitor/core/dependency_injection/dependency_injection.dart';
 import 'package:running_services_monitor/core/extensions.dart';
+import 'package:running_services_monitor/models/app_settings.dart';
 
 class PeriodicAutokillSection extends StatelessWidget {
   const PeriodicAutokillSection({super.key});
@@ -25,8 +26,8 @@ class PeriodicAutokillSection extends StatelessWidget {
             AppStyles.spacingH8,
             SegmentedButton<AutokillMode>(
               segments: [
-                ButtonSegment(value: AutokillMode.blacklist, label: Text(context.loc.blacklist)),
-                ButtonSegment(value: AutokillMode.allExceptWhitelist, label: Text(context.loc.allExceptWhitelist)),
+                ButtonSegment(value: AutokillMode.blacklist, label: Text('Blacklist')),
+                ButtonSegment(value: AutokillMode.allExceptWhitelist, label: Text('Not whitelist')),
               ],
               selected: {data.mode},
               onSelectionChanged: (s) => getIt<SettingsBloc>().add(SettingsEvent.setAutokillMode(s.first)),
