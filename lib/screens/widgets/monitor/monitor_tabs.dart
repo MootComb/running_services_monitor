@@ -14,23 +14,37 @@ import 'package:running_services_monitor/core/extensions.dart';
 import 'package:running_services_monitor/screens/widgets/monitor/process_tree_node.dart';
 import 'package:running_services_monitor/screens/widgets/monitor/signature_scan_button.dart';
 
+class MonitorTabSpec {
+  final String key;
+  final String label;
+  final Widget Function() builder;
+
+  const MonitorTabSpec(this.key, this.label, this.builder);
+}
+
+List<MonitorTabSpec> buildMonitorTabs(BuildContext context) {
+  return [
+    MonitorTabSpec('tree', context.loc.processTree, () => const MonitorTreeTab()),
+    MonitorTabSpec('wakelocks', context.loc.wakelocks, () => const MonitorWakelockTab()),
+    MonitorTabSpec('jobs', context.loc.jobs, () => const MonitorJobsTab()),
+    MonitorTabSpec('persistence', context.loc.persistence, () => const MonitorPersistenceTab()),
+    MonitorTabSpec('security', context.loc.security, () => const MonitorSecurityTab()),
+    MonitorTabSpec('network', context.loc.network, () => const MonitorNetworkTab()),
+    MonitorTabSpec('timeline', context.loc.timeline, () => const MonitorTimelineTab()),
+  ];
+}
+
 class MonitorTabs extends StatelessWidget {
   final TabController tabController;
-  const MonitorTabs({super.key, required this.tabController});
+  final List<MonitorTabSpec> tabs;
+
+  const MonitorTabs({super.key, required this.tabController, required this.tabs});
 
   @override
   Widget build(BuildContext context) {
     return TabBarView(
       controller: tabController,
-      children: [
-        MonitorTreeTab(),
-        MonitorWakelockTab(),
-        MonitorJobsTab(),
-        MonitorPersistenceTab(),
-        MonitorSecurityTab(),
-        MonitorNetworkTab(),
-        MonitorTimelineTab(),
-      ],
+      children: tabs.map((t) => t.builder()).toList(),
     );
   }
 }

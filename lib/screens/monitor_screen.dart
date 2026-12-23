@@ -5,6 +5,7 @@ import 'package:running_services_monitor/bloc/network_bloc/network_bloc.dart';
 import 'package:running_services_monitor/bloc/persistence_bloc/persistence_bloc.dart';
 import 'package:running_services_monitor/bloc/process_tree_bloc/process_tree_bloc.dart';
 import 'package:running_services_monitor/bloc/security_status_bloc/security_status_bloc.dart';
+import 'package:running_services_monitor/bloc/settings_bloc/settings_bloc.dart';
 import 'package:running_services_monitor/bloc/timeline_bloc/timeline_bloc.dart';
 import 'package:running_services_monitor/bloc/wakelock_bloc/wakelock_bloc.dart';
 import 'package:running_services_monitor/core/app_styles.dart';
@@ -20,14 +21,40 @@ class MonitorScreen extends StatefulWidget {
   State<MonitorScreen> createState() => _MonitorScreenState();
 }
 
-class _MonitorScreenState extends State<MonitorScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
+class _MonitorScreenState extends State<MonitorScreen> with TickerProviderStateMixin {
+  TabController? _tabController;
+  late final SettingsBloc _settingsBloc;
+  List<MonitorTabSpec> _tabs = const [];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 7, vsync: this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reloadAll());
+    _settingsBloc = getIt<SettingsBloc>();
+    _settingsBloc.stream.listen((_) => _rebuildTabs());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _rebuildTabs();
+      _reloadAll();
+    });
+  }
+
+  void _rebuildTabs() {
+    final s = _settingsBloc.state.settings;
+    final visible = <String>{
+      if (s.showProcessTree) 'tree',
+      if (s.showWakelocks) 'wakelocks',
+      if (s.showJobs) 'jobs',
+      if (s.showPersistence) 'persistence',
+      if (s.showSecurity) 'security',
+      if (s.showNetwork) 'network',
+      if (s.showTimeline) 'timeline',
+    };
+    final all = buildMonitorTabs(context).where((t) => visible.contains(t.key)).toList();
+    if (!mounted) return;
+    setState(() {
+      _tabs = all;
+      _tabController?.dispose();
+      _tabController = TabController(length: all.length, vsync: this);
+    });
   }
 
   void _reloadAll() {
@@ -43,27 +70,26 @@ class _MonitorScreenState extends State<MonitorScreen> with SingleTickerProvider
 
   @override
   void dispose() {
-    _tabController.dispose();
+    _tabController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final tabs = _tabs;
+    if (tabs.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.loc.monitor, style: AppStyles.headlineStyle)),
+        body: Center(child: Text(context.loc.noEvents)),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(context.loc.monitor, style: AppStyles.headlineStyle),
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
-          tabs: const [
-            Tab(text: 'Tree'),
-            Tab(text: 'Wakelocks'),
-            Tab(text: 'Jobs'),
-            Tab(text: 'Persistence'),
-            Tab(text: 'Security'),
-            Tab(text: 'Network'),
-            Tab(text: 'Timeline'),
-          ],
+          tabs: tabs.map((t) => Tab(text: t.label)).toList(),
         ),
         actions: [
           IconButton(
@@ -83,7 +109,7 @@ class _MonitorScreenState extends State<MonitorScreen> with SingleTickerProvider
           BlocProvider.value(value: getIt<NetworkBloc>()),
           BlocProvider.value(value: getIt<TimelineBloc>()),
         ],
-        child: MonitorTabs(tabController: _tabController),
+        child: MonitorTabs(tabController: _tabController!, tabs: tabs),
       ),
     );
   }

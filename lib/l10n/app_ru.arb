@@ -424,7 +424,7 @@
   "interval": "Интервал",
   "value": "Значение",
   "appDetailsSections": "Секции деталей приложения",
-  "processTree": "Дерево процессов и мониторы",
+  "processTree": "Монитор",
   "wakelocks": "Wakelock'и",
   "jobs": "Задачи",
   "persistence": "Персистентность",

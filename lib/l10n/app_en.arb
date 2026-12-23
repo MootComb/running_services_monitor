@@ -455,7 +455,7 @@
   "interval": "Interval",
   "value": "Value",
   "appDetailsSections": "App details sections",
-  "processTree": "Process tree and monitors",
+  "processTree": "Monitor",
   "wakelocks": "Wakelocks",
   "jobs": "Jobs",
   "persistence": "Persistence",

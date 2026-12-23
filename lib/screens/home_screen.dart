@@ -100,7 +100,18 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         BlocProvider.value(value: homeUiBloc),
         BlocProvider.value(value: getIt<AppFilterBloc>()),
       ],
-      child: Scaffold(
+      child: BlocSelector<HomeBloc, HomeState, bool>(
+        bloc: homeBloc,
+        selector: (state) => state.value.isSearching,
+        builder: (context, isSearching) {
+          return PopScope(
+            canPop: !isSearching,
+            onPopInvokedWithResult: (didPop, _) {
+              if (didPop || !isSearching) return;
+              searchController.clear();
+              homeBloc.add(const HomeEvent.toggleSearch());
+            },
+            child: Scaffold(
         appBar: AppBar(
           bottom: HomeAppBarBottom(
             homeBloc: homeBloc,
@@ -187,7 +198,9 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             },
             child: HomeBody(tabController: tabController!),
           ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
