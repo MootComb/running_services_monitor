@@ -198,6 +198,8 @@ class HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
             },
             child: HomeBody(tabController: tabController!),
           ),
+        ),
+      ),
             ),
           );
         },
